@@ -126,6 +126,16 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /*
+   * Titular de portada: ocupa exactamente el ancho útil de su contenedor
+   * (`container-type: inline-size` en la sección). El divisor 4.75 es la anchura
+   * medida de «Portafolio» en Archivo 900 con tracking -0.055em más un margen
+   * de seguridad; `cqw` excluye el scrollbar clásico, a diferencia de `vw`.
+   */
+  .hero-display {
+    font-size: clamp(2.5rem, calc(100cqw / 4.75), 30rem);
+  }
+
   /* Scrollbar discreto para superficies oscuras (overlay, modales). */
   .scrollbar-editorial {
     scrollbar-width: thin;
