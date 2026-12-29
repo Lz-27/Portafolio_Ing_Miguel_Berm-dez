@@ -190,7 +190,7 @@ export function IndexOverlay({ open, onClose }: IndexOverlayProps) {
           aria-modal="true"
           aria-labelledby="index-overlay-title"
           data-print-hide
-          className="fixed inset-0 z-[80] overflow-y-auto bg-ink text-canvas"
+          className="scrollbar-editorial fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-ink text-canvas"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -220,7 +220,7 @@ export function IndexOverlay({ open, onClose }: IndexOverlayProps) {
             </div>
 
             <div
-              className="grid flex-1 gap-10 px-5 py-10 md:grid-cols-12 md:gap-8 md:px-10 md:py-14"
+              className="grid flex-1 gap-10 px-5 py-8 md:grid-cols-12 md:gap-8 md:px-10 md:py-10"
               onClick={handleBackdropClick}
             >
               <motion.div

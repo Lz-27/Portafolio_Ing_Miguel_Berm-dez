@@ -125,6 +125,24 @@
   .font-numeric {
     font-variant-numeric: tabular-nums;
   }
+
+  /* Scrollbar discreto para superficies oscuras (overlay, modales). */
+  .scrollbar-editorial {
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-muted-dark) var(--bg-dark);
+  }
+
+  .scrollbar-editorial::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-editorial::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+  }
+
+  .scrollbar-editorial::-webkit-scrollbar-thumb {
+    background: var(--text-muted-dark);
+  }
 }
 
 /* -------------------------------------------------------------------------- */
