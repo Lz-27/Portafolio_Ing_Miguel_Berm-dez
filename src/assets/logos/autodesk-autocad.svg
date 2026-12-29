@@ -1,0 +1,5 @@
+<!-- Icono monocromático provisional (viewBox 48x48, currentColor). TODO(assets): sustituir por el logotipo oficial si se dispone de él. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" fill="none" role="img" aria-label="Autodesk AutoCAD">
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" stroke="currentColor" stroke-width="1.5"/>
+  <path d="M11.5 37 L24 11 L36.5 37 M16.5 28 H31.5" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+</svg>
