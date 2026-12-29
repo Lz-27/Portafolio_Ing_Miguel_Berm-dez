@@ -35,16 +35,36 @@ export function useActiveTheme(probeOffset = 72): Theme {
     const getSections = (): HTMLElement[] =>
       Array.from(document.querySelectorAll<HTMLElement>(THEME_SELECTOR))
 
+    const depthOf = (element: HTMLElement): number => {
+      let depth = 0
+      let current = element.parentElement
+      while (current) {
+        depth += 1
+        current = current.parentElement
+      }
+      return depth
+    }
+
     const resolveTheme = () => {
       frame = 0
       const sections = getSections()
       let active: HTMLElement | undefined
+      let activeDepth = -1
+      let activeTop = Number.NEGATIVE_INFINITY
 
       for (const section of sections) {
         const rect = section.getBoundingClientRect()
-        if (rect.top <= probeOffset && rect.bottom > probeOffset) {
+        const containsProbe = rect.top <= probeOffset && rect.bottom > probeOffset
+        if (!containsProbe) {
+          continue
+        }
+        // Si hay secciones anidadas con distinto tema (p. ej. una banda negra
+        // dentro de una sección clara), gana siempre la más profunda.
+        const depth = depthOf(section)
+        if (depth > activeDepth) {
           active = section
-          break
+          activeDepth = depth
+          activeTop = rect.top
         }
       }
 
@@ -52,8 +72,14 @@ export function useActiveTheme(probeOffset = 72): Theme {
         // Ninguna sección cruza la línea: usar la última que quedó por encima.
         for (const section of sections) {
           const top = section.getBoundingClientRect().top
-          if (top <= probeOffset && (!active || top > active.getBoundingClientRect().top)) {
+          if (top > probeOffset) {
+            continue
+          }
+          const depth = depthOf(section)
+          if (top > activeTop || (top === activeTop && depth > activeDepth)) {
             active = section
+            activeTop = top
+            activeDepth = depth
           }
         }
       }
