@@ -1,0 +1,302 @@
+# Plan de Desarrollo — Portafolio Web Interactivo
+**Miguel José Bermúdez Vendoiro** · *Ingeniero en Diseño Industrial y Desarrollo del Producto* (Universidad de Sevilla)
+
+> **Dirección estética:** Swiss Design / Brutalismo Minimalista Editorial (nivel Awwwards). Marco estrictamente monocromático (`#FFFFFF` / `#000000`), líneas estructurales de `1px`, bordes rectos (`0px`) y amplio espacio negativo. **El color pertenece exclusivamente a la obra.**
+
+---
+
+## 1. Diagnóstico del Repositorio Actual
+
+Al inspeccionar el workspace (`Portafolio_Ing_Miguel_Bermúdez/`), se detectó la siguiente base técnica en la subcarpeta [`Portafolio-Ing-Migue-_Bermúdez/`](./Portafolio-Ing-Migue-_Bermúdez/):
+
+| Aspecto | Estado Actual | Estado Objetivo |
+| :--- | :--- | :--- |
+| **Gestor de paquetes** | `pnpm` (`pnpm-lock.yaml`) | `pnpm` |
+| **Runtime / UI** | React `^19.3.1` + React DOM `^19.3.1` | React 19 (compatible con React 18+ y Framer Motion) |
+| **Bundler** | Vite `^8.4.5` + `@vitejs/plugin-react` `^6.3.1` | Vite 8 con configuración TypeScript (`vite.config.ts`) |
+| **Lenguaje** | JavaScript (`.jsx` / `.js`) | **TypeScript** estricto (`.tsx` / `.ts`) |
+| **Estilos** | CSS vanilla (`src/index.css`, `src/App.css`) | **Tailwind CSS** + tokens CSS propios (`@theme` / `:root`) |
+| **Animaciones / Iconos** | No instalados | **Framer Motion** + **Lucide React** (solo utilitarios) |
+| **Linter** | `oxlint ^1.98.0` | `oxlint` + `tsc --noEmit` |
+| **HTML base** | `<html lang="en">`, título con errata de scaffold | `<html lang="es">`, meta SEO/OG y título editorial |
+| **Assets reales** | Plantilla Vite (`hero.png`, `react.svg`, `vite.svg`) | Retrato, renders 3D, BMO, 3 carteles + 8 SVGs de software |
+
+### Notas y Discrepancias Detectadas a Resolver Antes de Desplegar
+1. **Nombre de carpeta del proyecto Vite:** La subcarpeta actual se llama `Portafolio-Ing-Migue-_Bermúdez` (errata `"Migue-"` y guión bajo). Decidir en Fase 0 si se mantiene o se normaliza / mueve a la raíz del repositorio antes de configurar el despliegue.
+2. **Conteo de obras en el catálogo:** El brief menciona *"5 Obras"*, pero enumera **6 obras reales**:
+   1. *Composición de la imagen* (3D)
+   2. *Entorno arquitectónico* (3D)
+   3. *BMO — Sacapuntas eléctrico* (Producto)
+   4. *LA ZOWI — La Reina del Sur Tour* (Gráfico)
+   5. *"SIN CARNÉ" — Starring Bad Gyal* (Gráfico)
+   6. *"Quiero Decirte" — Abraham Mateo y Ana Mena* (Gráfico)
+   - El plan contempla las **6 obras** dentro de `portfolioData.ts` y deja contadores dinámicos derivados del array (evitando hardcodear `5` o `6`).
+3. **Corrección ortográfica obligatoria:** En la Disciplina `01`, usar **`Modelado y Renderizado 3D`** (corregir «Modelazo» de la lámina original).
+4. **Banda divisoria faltante en láminas:** Crear la banda negra `02 Diseño de Producto` manteniendo idéntica geometría, tipografía y flecha curva que `01` y `03`.
+5. **Campos pendientes de confirmar por el autor** (centralizados como constantes editables con comentario `TODO:` en `src/data/portfolioData.ts`):
+   - Ortografía exacta de la colaboradora de *Entorno arquitectónico*: `"Clara Rodrigo ..."`
+   - Email de contacto directo
+   - Enlaces de redes (LinkedIn, Behance, Instagram)
+   - Archivo definitivo del CV descargable (`public/cv-miguel-bermudez.pdf`)
+   - Año exacto de realización de cada proyecto
+   - Software específico empleado por proyecto
+   - Assets definitivos en alta resolución (retrato, renders 3D, logo multicolor BMO + render de estudio, 3 carteles verticales y futuros materiales TFG)
+
+---
+
+## 2. Sistema de Diseño y Guardrails Estéticos
+
+### 2.1 Tokens Visuales (`src/index.css`)
+```css
+:root {
+  --bg-light: #FFFFFF;
+  --bg-dark: #000000;
+  --fg-light: #000000;
+  --fg-dark: #FFFFFF;
+  --border-subtle-light: #E5E5E5;
+  --border-subtle-dark: #262626;
+  --text-muted-light: #525252; /* Contraste ~7.7:1 sobre #FFFFFF (WCAG AAA) */
+  --text-muted-dark: #A3A3A3;  /* Contraste ~8.3:1 sobre #000000 (WCAG AAA) */
+  --radius-editorial: 0px;
+  --portrait-frame-width: 5px; /* Rango 4px–6px */
+}
+```
+
+### 2.2 Tipografía
+- **Display / Titulares:** `Archivo` o `Inter Tight` (alternativa: `Plus Jakarta Sans`), pesos `700–900`, con fallback local `"Helvetica Neue", Helvetica, Arial, sans-serif`.
+  - Hero `"Portafolio"`: tracking `-0.055em`, escala fluida `clamp(...)` ajustada para ocupar todo el ancho sin overflow horizontal.
+  - Secciones `"Hola!"`, `"Índice"` y divisores `01 / 02 / 03`: tracking `-0.04em`.
+- **Cuerpo / Metadatos:** `Inter` o `DM Sans`, pesos `300`, `400`, `500`, `600`.
+  - Subtítulos editoriales (portada e índice): `font-weight: 300`.
+  - Años, notas académicas, contadores e índices (`01`, `02`, `03`): `font-variant-numeric: tabular-nums`.
+- **Carga óptima:** Precargar fuentes (`preconnect` + `display=swap` o `@fontsource`) para evitar FOIT y minimizar CLS.
+
+### 2.3 Motivos Gráficos de Marca
+- **Flecha curva vectorial (`CurvedArrow.tsx`):** SVG monocromático fiel al trazo fino de las láminas negras, con `stroke="currentColor"` y micro-animación horizontal al hover en capítulos y CTAs.
+- **Líneas horizontales `1px solid`:** Estructura de fichas técnicas industriales en Índice, CV y metadatos de obra.
+- **Marco negro grueso recto (`4px–6px`):** Uso **exclusivo** del retrato personal en *Hola!* (`0px` de radio).
+
+### 2.4 Prohibiciones Estrictas (Anti-patrones)
+- Sin degradados neón ni fondos coloridos en la interfaz.
+- Sin glassmorphism excesivo ni tarjetas con `border-radius` pronunciado.
+- Sin sombras pesadas (`box-shadow` dramáticos).
+- Sin iconos de colores (Lucide siempre monocromático `currentColor`).
+- Sin estética genérica de plantilla de portafolio de desarrollador.
+- Ninguna obra (especialmente carteles verticales) debe recortarse: usar `object-contain` / proporciones nativas respetadas.
+
+---
+
+## 3. Arquitectura Objetivo de Archivos
+
+```text
+Portafolio-Ing-Migue-_Bermúdez/
+├── public/
+│   ├── favicon.svg                # Monograma minimalista MBV.
+│   └── cv-miguel-bermudez.pdf     # Placeholder / ruta lista para CV final
+├── src/
+│   ├── assets/
+│   │   ├── images/                # Retrato, renders 3D, BMO (logo + render + galería futura), 3 carteles
+│   │   └── logos/                 # 8 SVGs monocromáticos (5 CAD/3D + 3 Gráfico)
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── Navbar.tsx         # Header fijo adaptativo (inversión blanco/negro según sección)
+│   │   │   ├── IndexOverlay.tsx   # Menú editorial fullscreen negro
+│   │   │   └── Footer.tsx         # Cierre negro de contacto (copia de email + redes)
+│   │   ├── sections/
+│   │   │   ├── Hero.tsx           # Portada monumental "Portafolio"
+│   │   │   ├── About.tsx          # "Hola!" + retrato enmarcado + datos clave
+│   │   │   ├── Resume.tsx         # CV 2 columnas + filtro de software + imprimir/PDF
+│   │   │   ├── EditorialIndex.tsx # Índice interactivo 01/02/03 con preview hover (desktop)
+│   │   │   ├── ChapterDivider.tsx # Banda negra reutilizable con flecha curva y contador
+│   │   │   ├── Works3D.tsx        # 01 Modelado y Renderizado 3D (grid asimétrico 12 col)
+│   │   │   ├── ProductShowcase.tsx# 02 Diseño de Producto (BMO destacado + ranuras TFG/CAD)
+│   │   │   └── GraphicGallery.tsx # 03 Diseño Gráfico (3 columnas, aspect-[3/4] object-contain)
+│   │   └── ui/
+│   │       ├── CurvedArrow.tsx    # Flecha SVG reusable de la marca
+│   │       ├── ProjectModal.tsx   # Caso de estudio / Lightbox con teclado y zoom
+│   │       ├── SoftwareGrid.tsx   # Retícula filtrable de los 8 softwares
+│   │       └── ReadingProgress.tsx# Barra superior fina ligada a useScroll
+│   ├── data/
+│   │   └── portfolioData.ts       # Fuente única de verdad (100% tipada y editable)
+│   ├── types/
+│   │   └── portfolio.ts           # Interfaces TS (Project, Discipline, ResumeEntry, etc.)
+│   ├── hooks/
+│   │   └── useActiveTheme.ts      # IntersectionObserver para inversión claro/oscuro del Navbar
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+├── tsconfig.json
+├── tsconfig.app.json
+├── tsconfig.node.json
+└── vite.config.ts
+```
+
+---
+
+## 4. Plan de Ejecución por Fases
+
+### Fase 0 — Preparación y Migración Técnica
+- [ ] Confirmar ubicación definitiva del código (mantener subcarpeta `Portafolio-Ing-Migue-_Bermúdez/` o renombrar/subir a raíz).
+- [ ] Revisar si la skill `impeccable` / guías `frontend-design` están activas antes de codificar UI; respetar sus principios de tensión tipográfica, ritmo espacial y cero estética genérica.
+- [ ] Instalar dependencias en la carpeta del proyecto Vite (usando `pnpm`):
+  - Producción: `framer-motion`, `lucide-react`
+  - Desarrollo: `typescript`, `tailwindcss`, `@tailwindcss/vite` (verificar compatibilidad con Vite 8)
+- [ ] Crear `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json` (modo `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`).
+- [ ] Migrar `vite.config.js` → `vite.config.ts`, `src/main.jsx` → `src/main.tsx`, `src/App.jsx` → `src/App.tsx`; eliminar `src/App.css` si deja de usarse.
+- [ ] Actualizar `index.html`: `lang="es"`, `<title>Miguel José Bermúdez — Portafolio de Diseño Industrial</title>`, metadatos SEO / Open Graph y carga de tipografías (*Archivo* / *Inter Tight* + *Inter*).
+- [ ] Configurar `src/index.css` con `@import "tailwindcss"`, variables CSS de `<design_system>`, `tabular-nums`, smooth scroll, estilos `@media print` para el CV y soporte `prefers-reduced-motion`.
+
+**Criterio de salida:** `pnpm run build`, `pnpm exec tsc --noEmit` y `pnpm run lint` finalizan sin errores.
+
+---
+
+### Fase 1 — Modelo de Datos Tipado y Assets Placeholder
+- [ ] Crear `src/types/portfolio.ts` con interfaces estrictas:
+  - `SiteConfig` / `ContactInfo` (email, ubicación, LinkedIn, Behance, Instagram, `cvPdfUrl`, estado TFG)
+  - `DisciplineId = '3d' | 'product' | 'graphic'`
+  - `Discipline` (`id`, `number`, `title`, `subtitle`, `description`, `anchorId`, `previewImage`)
+  - `SoftwareCategory = 'all' | 'cad-3d' | 'graphic'`
+  - `SoftwareItem` (`id`, `name`, `category`, `iconSrc`)
+  - `EducationEntry`, `ExperienceEntry`, `LanguageEntry`, `CourseEntry`, `SkillGroup`
+  - `ProjectMedia` (`src`, `alt`, `caption?`, `aspectRatio?`, `kind: 'render' | 'poster' | 'logo' | 'sketch' | 'cad' | 'photo'`, `placeholderLabel?`)
+  - `Project` (`id`, `slug`, `disciplineId`, `title`, `subtitle?`, `role`, `collaborators?`, `year?`, `software?`, `description`, `credits?`, `featured?`, `gallery: ProjectMedia[]`, `futureSlots?`, `reviewNote?`)
+- [ ] Crear `src/data/portfolioData.ts` como **única fuente de verdad**, incluyendo:
+  - Portada (`Portafolio`, nombre completo, titulación).
+  - Los **5 párrafos íntegros** de la sección `Hola!` + resumen rápido (Sevilla/Cádiz, Estado TFG, Prácticas DIACO 2026).
+  - Todo el **CV exacto**: Educación (3 registros con notas `7,73`, `9,76`, Matrícula de Honor en Informática y beca `2026/2027`), Experiencia (`2026 — DIACO Muebles A Medida`), 8 Softwares (`CAD / 3D / Ingeniería` y `Diseño Gráfico / Postproducción`), Idiomas (`Español`, `Inglés B2 — Cambridge`), Cursos/Eventos (`Domestika` x4, `OFFF Sevilla`), Habilidades (`Diseño` x6, `Personales` x6).
+  - Las **3 Disciplinas** (`01 Modelado y Renderizado 3D` — errata corregida, `02 Diseño de Producto`, `03 Diseño Gráfico`).
+  - Las **6 Obras** con sus títulos, subtítulos, créditos y comentarios `TODO:` claros (ej. confirmar ortografía exacta de `"Clara Rodrigo ..."` en *Entorno arquitectónico*; añadir `year`, `software`, `email`, redes).
+  - Ranuras preparadas en *BMO — Sacapuntas eléctrico* para bocetos, planos CAD / vistas técnicas y un futuro visor 3D opcional; más ejemplo comentado para agregar rápidamente el TFG o nuevos proyectos.
+- [ ] Preparar estructura `src/assets/images/` y `src/assets/logos/`:
+  - Placeholders tipográficos monocromáticos limpios (SVG/componentes con estética editorial) cuando aún falte la imagen real, de modo que todo el layout mantenga proporciones exactas sin romper el diseño ni usar fotos stock ajenas.
+  - Los 8 iconos SVG monocromáticos (`SolidWorks`, `Rhinoceros 3D`, `CATIA`, `Autodesk Inventor`, `Autodesk AutoCAD`, `Adobe Photoshop`, `Adobe Illustrator`, `CorelDRAW`) con `currentColor` y caja uniforme.
+
+**Criterio de salida:** Cero strings de contenido duplicados o hardcodeados en componentes; `portfolioData.ts` compila bajo TypeScript estricto.
+
+---
+
+### Fase 2 — Primitivas UI, Navegación y Sistema Editorial
+- [ ] `src/components/ui/CurvedArrow.tsx`: Componente SVG parametrizable (tamaño, `strokeWidth`, dirección y variante de hover con `framer-motion`).
+- [ ] `src/components/ui/ReadingProgress.tsx`: Barra superior de `1px–2px` impulsada por `useScroll` + `useSpring` (color adaptativo según contraste de sección).
+- [ ] `src/hooks/useActiveTheme.ts`: Hook con `IntersectionObserver` que detecta si el viewport superior está sobre una sección clara (`#FFFFFF`) o negra (`#000000`) para invertir el estilo del `Navbar` con transición suave.
+- [ ] `src/components/layout/Navbar.tsx`:
+  - Marca `MBV.` a la izquierda.
+  - Enlaces compactos (`Sobre mí`, `CV`, `Proyectos`, `Contacto`).
+  - Trigger `Índice` (abre `IndexOverlay`) y enlace/botón `CV PDF`.
+  - Versión móvil limpia y accesible (sin saturar la barra superior).
+- [ ] `src/components/layout/IndexOverlay.tsx`:
+  - Overlay fullscreen `#000000` con `AnimatePresence`.
+  - Navegación directa a `Hola!`, `CV`, `01`, `02`, `03` y `Contacto`, con flechas curvas y cierre por tecla `ESC` o clic fuera, además de bloqueo de scroll del `body` y retorno de foco al disparador.
+- [ ] `src/components/sections/ChapterDivider.tsx`:
+  - Banda editorial negra a ancho completo con número `tabular-nums` (`01`, `02`, `03`), título grande (`-0.04em`), contador dinámico de piezas y `CurvedArrow` animada.
+
+**Criterio de salida:** Navegación adaptativa claro/oscuro fluida, overlay accesible por teclado y componentes base sin lógica acoplada.
+
+---
+
+### Fase 3 — Secciones Narrativas Principales (Portada, Perfil, CV, Índice)
+- [ ] `src/components/sections/Hero.tsx`:
+  - Altura `min-h-[90vh]` / `100svh` bien equilibrada.
+  - Display gigante `Portafolio` a ancho de pantalla (`clamp()` calibrado en 320px–1920px sin scrollbar horizontal).
+  - Sub-etiqueta izquierda (`Miguel José Bermúdez Vendoiro`) y derecha (`Ingeniero en Diseño Industrial y Desarrollo del Producto`) con `font-weight: 300`.
+  - Entrada tipo imprenta sutil (`opacity` + `clipPath`/`y` contenido, sin rebote) y parallax tipográfico muy leve con `useScroll` + `useTransform`.
+- [ ] `src/components/sections/About.tsx` (`Hola!`):
+  - Layout asimétrico en retícula de 12 columnas.
+  - Retrato vertical con **borde negro sólido recto (`4px–6px`)** sobre `#FFFFFF`, `0px` de radio.
+  - Narrativa íntegra (5 párrafos) con ancho de lectura óptimo (`max-w-[62ch]`) y ficha inferior/lateral con datos clave (Ubicación Sevilla/Cádiz, Estado TFG, Prácticas DIACO 2026) separados por líneas `1px`.
+- [ ] `src/components/sections/Resume.tsx` (`CV`) + `src/components/ui/SoftwareGrid.tsx`:
+  - Dos columnas limpias sobre `#FFFFFF` con líneas horizontales `1px` estilo ficha técnica industrial.
+  - Bloque **Software** con filtros suaves (`Todos` / `CAD & 3D` / `Gráfico`) usando `layout` / `AnimatePresence` discreto y retícula monocromática de los 8 SVGs.
+  - Botón dual: **Descargar CV PDF** (cuando `cvPdfUrl` exista) y/o **Imprimir CV** (`window.print()` con hoja de estilos limpia).
+- [ ] `src/components/sections/EditorialIndex.tsx` (`Índice`):
+  - Composición fiel al original: gran espacio negativo arriba-izquierda y lista numerada abajo-derecha (`01`, `02`, `03`).
+  - Smooth scroll a cada capítulo y **preview flotante discreta** de la disciplina al pasar el cursor (solo escritorio `hover: hover`, sin degradar móvil ni generar layout shift).
+
+**Criterio de salida:** Fidelidad compositiva con las láminas originales, responsive sólido desde `375px` hasta `1920px` y cero desbordes horizontales.
+
+---
+
+### Fase 4 — Catálogo de Obras por Capítulo y Caso de Estudio / Lightbox
+- [ ] Barra de **filtrado rápido de disciplinas** (`Todas` / `01 3D` / `02 Producto` / `03 Gráfico`) discreta y monocromática antes o anclada a los capítulos, permitiendo saltar o aislar disciplinas sin perder el hilo editorial.
+- [ ] `src/components/sections/Works3D.tsx` (**01 — Modelado y Renderizado 3D**):
+  - Encabezado con `ChapterDivider` (`01 Modelado y Renderizado 3D`).
+  - Grid asimétrico 12 columnas (ej. 5/7 o 40/60) destacando *Entorno arquitectónico* y *Composición de la imagen*.
+  - Metadatos discretos al pie (`Título`, `Tipo / Colaboración`, línea `1px`, trigger de inspección).
+- [ ] `src/components/sections/ProductShowcase.tsx` (**02 — Diseño de Producto**):
+  - Encabezado con `ChapterDivider` (`02 Diseño de Producto`) — banda negra coherente con 01 y 03.
+  - Showcase full-width de **BMO — Sacapuntas eléctrico** (colaboración: Pedro Romero López): logo pixelado multicolor + render de estudio sobre fondo blanco + ficha técnica lateral minimalista.
+  - Ranuras preparadas y extensibles (ocultables automáticamente si aún están vacías o mostrables en modo ficha futura) para **bocetos**, **vistas técnicas / planos CAD**, **futuro visor 3D opcional** y **próximos proyectos / TFG**.
+- [ ] `src/components/sections/GraphicGallery.tsx` (**03 — Diseño Gráfico**):
+  - Encabezado con `ChapterDivider` (`03 Diseño Gráfico`) y subtítulo *"Carteles de eventos y vídeos musicales"*.
+  - Retícula limpia de 3 columnas (`1` en móvil, `2` en tablet, `3` en escritorio).
+  - Contenedores `aspect-[3/4]` con `object-contain` para que **ningún cartel se recorte jamás** (*LA ZOWI*, *"SIN CARNÉ" — Bad Gyal*, *"Quiero Decirte" — Abraham Mateo y Ana Mena*), respetando íntegramente su color y tipografía original.
+- [ ] `src/components/ui/ProjectModal.tsx` (Caso de estudio + Lightbox de alta resolución):
+  - Vista modal editorial en blanco/negro (máximo protagonismo a la obra).
+  - Información: título, disciplina, colaboración, año y software (los campos vacíos se omiten en producción para mantener limpieza visual; solo se indica pendiente en comentarios de `portfolioData.ts`).
+  - Galería multi-imagen con controles `←` / `→` (clic y teclado), indicador `01 / N`, cierre por `ESC` y clic en backdrop.
+  - Modo **zoom limpio** sobre renders y carteles para apreciar texturas, tipografía y créditos cinematográficos.
+  - Gestión de accesibilidad: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, trampa de foco y bloqueo de scroll de fondo.
+
+**Criterio de salida:** Todas las obras se inspeccionan en alta resolución sin recortes ni saltos de layout (CLS = 0), y el añadir un 7.º proyecto (ej. TFG) solo exige añadir un objeto en `portfolioData.ts`.
+
+---
+
+### Fase 5 — Footer / Contacto Directo
+- [ ] `src/components/layout/Footer.tsx`:
+  - Bloque negro `#000000` de cierre a gran escala (min-height generoso).
+  - Titular monumental `¿Hablamos?` o `Contacto` + `CurvedArrow` animada.
+  - Email configurable con **copia en un clic** + notificación *toast* minimalista monocromática (sin librerías externas).
+  - Enlaces externos configurables (`LinkedIn`, `Behance`, `Instagram`) con `rel="noopener noreferrer"`; si un enlace no está definido aún, se oculta limpiamente o se gestiona desde `SiteConfig`.
+  - Ubicación (`Sevilla / Cádiz, España`) y crédito `© 2026 Miguel José Bermúdez Vendoiro`.
+
+**Criterio de salida:** Interacción de copia de email fiable (con fallback en entornos sin `navigator.clipboard`) y contraste AAA.
+
+---
+
+### Fase 6 — Pulido Visual, Rendimiento y Auditoría de Calidad (QA)
+- [ ] **Revisión de dirección de arte:** Verificar tensión de escala, alineación matemática de la retícula de 12 columnas, consistencia de `1px` y ausencia de estilos genéricos. Confirmar que el único color en pantalla proviene de las obras y del logo BMO.
+- [ ] **Rendimiento multimedia:**
+  - `loading="lazy"` y `decoding="async"` en imágenes bajo el pliegue; `fetchPriority="high"` únicamente en el Hero/retrato si aplica.
+  - Definir `width`/`height` o `aspect-ratio` en todos los contenedores multimedia para garantizar **CLS ≈ 0**.
+  - Recomendación de entrega de assets finales: WebP/AVIF optimizado para renders (ancho máx. 1800–2400px para Lightbox) y carteles verticales sin compresión agresiva en texto fino.
+- [ ] **Accesibilidad (WCAG AA+):**
+  - Contraste verificado en textos muted sobre blanco (`#525252`) y negro (`#A3A3A3`).
+  - Jerarquía semántica (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, único `<h1>` en Hero).
+  - Estados `:focus-visible` nítidos en blanco/negro sin anillos de color por defecto.
+  - `MotionConfig reducedMotion="user"` envolviendo `App.tsx`.
+  - Textos alternativos (`alt`) descriptivos para cada obra y retrato.
+- [ ] **Verificación técnica automatizada:**
+  - `pnpm exec tsc --noEmit`
+  - `pnpm run lint` (`oxlint`)
+  - `pnpm run build`
+  - Probar `pnpm run preview` en viewports `375×812`, `768×1024`, `1280×720`, `1440×900` y `1920×1080`.
+  - Probar flujo completo: navegación por anclas, inversión de color del `Navbar`, `IndexOverlay` con `ESC`, filtros de software, `ProjectModal` con flechas/zoom/`ESC`, copia de email y vista `@media print`.
+- [ ] **Auditoría de cierre pre-producción:**
+  - Validar que no quedan `TODO:` visibles en la UI ni placeholders temporales.
+  - Verificar ortografía de `"Clara Rodrigo ..."` y enlaces reales.
+  - Despliegue (Vercel / Netlify / Cloudflare Pages) desde build `dist/` con rutas estáticas correctas.
+
+---
+
+## 5. Orden Recomendado de Entrega / Sprints
+
+| Sprint | Alcance | Resultado Tangible |
+| :--- | :--- | :--- |
+| **1. Base** | Fase 0 + Fase 1 | Proyecto TS + Tailwind + Framer Motion + `portfolioData.ts` completo |
+| **2. Editorial Core** | Fase 2 + Fase 3 | Portada, `Hola!`, `CV` filtrable, `Índice`, `Navbar` adaptativo y `IndexOverlay` |
+| **3. Galería y Modal** | Fase 4 + Fase 5 | Secciones `01/02/03`, showcase `BMO`, `ProjectModal` con zoom/teclado y Footer |
+| **4. Assets & QA** | Fase 6 | Inserción de obras definitivas, optimización WebP/AVIF, WCAG AA y despliegue |
+
+---
+
+## 6. Checklist Rápida de Archivos a Entregar por Miguel antes de Publicar
+
+- [ ] Retrato personal en alta resolución (para marco negro en `Hola!`)
+- [ ] Render *Composición de la imagen* (frasco ámbar con tuercas hexagonales)
+- [ ] Render *Entorno arquitectónico* (pabellón blanco sobre lámina de agua) + nombre completo confirmado de `"Clara Rodrigo ..."`
+- [ ] Identidad pixelada multicolor *BMO* (preferible PNG transparente o SVG) + render de estudio sobre fondo blanco (+ bocetos/planos CAD opcionales)
+- [ ] Cartel 1: *LA ZOWI — La Reina del Sur Tour*
+- [ ] Cartel 2: *"SIN CARNÉ" — Starring Bad Gyal*
+- [ ] Cartel 3: *"Quiero Decirte" — Abraham Mateo y Ana Mena*
+- [ ] CV final en PDF (`public/cv-miguel-bermudez.pdf`)
+- [ ] Email, LinkedIn, Behance/Instagram y año/software exacto de cada proyecto
