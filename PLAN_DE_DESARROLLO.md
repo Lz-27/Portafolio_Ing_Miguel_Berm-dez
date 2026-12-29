@@ -177,21 +177,24 @@ Portafolio-Ing-Migue-_Bermúdez/
 ---
 
 ### Fase 2 — Primitivas UI, Navegación y Sistema Editorial
-- [ ] `src/components/ui/CurvedArrow.tsx`: Componente SVG parametrizable (tamaño, `strokeWidth`, dirección y variante de hover con `framer-motion`).
-- [ ] `src/components/ui/ReadingProgress.tsx`: Barra superior de `1px–2px` impulsada por `useScroll` + `useSpring` (color adaptativo según contraste de sección).
-- [ ] `src/hooks/useActiveTheme.ts`: Hook con `IntersectionObserver` que detecta si el viewport superior está sobre una sección clara (`#FFFFFF`) o negra (`#000000`) para invertir el estilo del `Navbar` con transición suave.
-- [ ] `src/components/layout/Navbar.tsx`:
+- [x] `src/components/ui/CurvedArrow.tsx`: Componente SVG parametrizable (tamaño, `strokeWidth`, dirección y variante de hover con `framer-motion`). → Trazo reconstruido a partir de la flecha de las láminas originales (asta horizontal + dos barbas cóncavas, `viewBox 96×48`, `currentColor`). Soporta `direction` (`right`/`left`), `size`, `strokeWidth` y `effect` (`nudge`/`draw`/`none`); hereda el estado `hover` de ancestros `motion` y se desactiva con `prefers-reduced-motion`.
+- [x] `src/components/ui/ReadingProgress.tsx`: Barra superior de `1px–2px` impulsada por `useScroll` + `useSpring` (color adaptativo según contraste de sección). → 2px, `origin-left`, color `bg-ink`/`bg-canvas` según el tema recibido; sin spring cuando el usuario pide movimiento reducido.
+- [x] `src/hooks/useActiveTheme.ts`: Hook con `IntersectionObserver` que detecta si el viewport superior está sobre una sección clara (`#FFFFFF`) o negra (`#000000`) para invertir el estilo del `Navbar` con transición suave. → Sondea una banda de 1px a la altura del header (`probeOffset = 72`) y prioriza la sección `[data-theme]` más profunda cuando hay anidamientos (banda negra dentro de sección clara). Se recalcula con `resize` y cambios del DOM.
+- [x] `src/components/layout/Navbar.tsx`:
   - Marca `MBV.` a la izquierda.
   - Enlaces compactos (`Sobre mí`, `CV`, `Proyectos`, `Contacto`).
   - Trigger `Índice` (abre `IndexOverlay`) y enlace/botón `CV PDF`.
   - Versión móvil limpia y accesible (sin saturar la barra superior).
-- [ ] `src/components/layout/IndexOverlay.tsx`:
+  - → Header fijo de 64px con inversión claro/oscuro (`data-nav-theme`). Enlaces visibles desde `lg`; en móvil solo marca + `Índice`. `CV PDF` descarga si `cvPdfUrl` existe o imprime/guarda como PDF con `window.print()` mientras sea `null`.
+- [x] `src/components/layout/IndexOverlay.tsx`:
   - Overlay fullscreen `#000000` con `AnimatePresence`.
   - Navegación directa a `Hola!`, `CV`, `01`, `02`, `03` y `Contacto`, con flechas curvas y cierre por tecla `ESC` o clic fuera, además de bloqueo de scroll del `body` y retorno de foco al disparador.
-- [ ] `src/components/sections/ChapterDivider.tsx`:
+  - → `role="dialog"`, `aria-modal`, `aria-labelledby`, trampa de foco (`Tab`/`Shift+Tab`), foco inicial en «Cerrar índice», bloqueo de scroll en `html`/`body` y scrollbar oscuro discreto (`.scrollbar-editorial`). Enlaces construidos desde `portfolioData` (sin texto duplicado); el scroll al ancla se ejecuta tras cerrar y restaurar el scroll.
+- [x] `src/components/sections/ChapterDivider.tsx`:
   - Banda editorial negra a ancho completo con número `tabular-nums` (`01`, `02`, `03`), título grande (`-0.04em`), contador dinámico de piezas y `CurvedArrow` animada.
+  - → Marca `data-theme="dark"` para la inversión del header; `id` opcional con `scroll-mt-16` y `aria-labelledby`; la flecha se desplaza con el hover de toda la banda.
 
-**Criterio de salida:** Navegación adaptativa claro/oscuro fluida, overlay accesible por teclado y componentes base sin lógica acoplada.
+**Criterio de salida:** Navegación adaptativa claro/oscuro fluida, overlay accesible por teclado y componentes base sin lógica acoplada. → Verificado en `pnpm run preview` (Chromium): inversión del header al cruzar las bandas negras, overlay con foco atrapado, `ESC`, retorno de foco, `aria-expanded`, navegación por anclas y ausencia de scroll horizontal en 375, 768, 1280 y 1920px.
 
 ---
 
@@ -325,3 +328,15 @@ Portafolio-Ing-Migue-_Bermúdez/
   - Datos SEO pendientes: `og:url` y `og:image` (1200×630).
 - **Iconos de software:** SVGs monocromáticos provisionales (monograma enmarcado, `viewBox="0 0 48 48"`, `currentColor`) en `src/assets/logos/`; sustituibles por los logotipos oficiales sin cambiar el tipo `SoftwareItem`.
 - **Siguiente hito:** Fase 2 — `CurvedArrow`, `ReadingProgress`, `useActiveTheme`, `Navbar`, `IndexOverlay` y `ChapterDivider`.
+
+### 29/12/2026 — Fase 2 completada (rama `ai-changes`)
+
+- **Primitivas UI:** `CurvedArrow` (trazo reconstruido desde la lámina original, animación `nudge`/`draw` heredable por variantes de Framer Motion y respeto por `prefers-reduced-motion`) y `ReadingProgress` (2px, `useScroll` + `useSpring`, color invertido según tema).
+- **Hook `useActiveTheme`:** `IntersectionObserver` con banda de sondeo de 1px bajo el header (`probeOffset = 72`). Resuelve el tema por geometría real y elige la sección `data-theme` más profunda, lo que permite bandas negras (`ChapterDivider`) dentro de secciones claras sin falsos positivos.
+- **Navegación:** `Navbar` fijo con inversión `light`/`dark`, enlaces en `lg+` y versión móvil reducida a marca + `Índice`. Mientras `cvPdfUrl` sea `null`, «CV PDF» imprime/guarda el CV con `window.print()`.
+- **`IndexOverlay`:** overlay negro a pantalla completa con `AnimatePresence`, índice derivado de `portfolioData`, foco inicial en el cierre, trampa de `Tab`, cierre con `ESC` o clic en zonas vacías, bloqueo de scroll y retorno de foco al disparador. Se añadió la utilidad `.scrollbar-editorial` para scrollbars oscuros discretos.
+- **`ChapterDivider`:** banda negra con `data-theme="dark"`, número `tabular-nums` en gris `#A3A3A3`, título a `clamp()`, subtítulo, contador dinámico (`formatPieceCount`) y flecha animada al hover.
+- **Microcopy:** nuevo tipo `UiLabels` en `src/types/portfolio.ts` y bloque `siteConfig.ui` en `portfolioData.ts` (sin textos de interfaz incrustados en componentes).
+- **Shell temporal de `App.tsx`:** integra `MotionConfig reducedMotion="user"`, skip link, `ReadingProgress`, `Navbar`, `IndexOverlay`, secciones mínimas con datos reales y los tres `ChapterDivider`. Las secciones narrativas definitivas llegan en la Fase 3 y el catálogo en la Fase 4.
+- **Validación manual (CDP/Chromium):** viewports 375×812, 768×1024, 1280×720 y 1920×1080 sin scroll horizontal; overlay y navegación por anclas comprobados en móvil y escritorio (el ancla aterriza a 64px, bajo el header). Se detectó y corrigió un desbordamiento del email en la sección temporal de contacto.
+- **Siguiente hito:** Fase 3 — `Hero`, `About`, `Resume` + `SoftwareGrid` y `EditorialIndex`.
