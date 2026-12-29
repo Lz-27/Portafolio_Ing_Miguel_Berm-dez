@@ -37,11 +37,22 @@ src/
       perfil/                  # Retrato
       3d/ producto/ grafico/   # Recortes de obras en uso
     logos/                     # 8 SVGs monocromáticos de software (currentColor)
+  components/
+    layout/
+      Navbar.tsx               # Header fijo con inversión claro/oscuro
+      IndexOverlay.tsx         # Índice fullscreen accesible por teclado
+    sections/
+      ChapterDivider.tsx       # Banda negra 01 / 02 / 03 con contador y flecha
+    ui/
+      CurvedArrow.tsx          # Flecha curva de marca (animada con Framer Motion)
+      ReadingProgress.tsx      # Barra de progreso de lectura de 2px
   data/
     portfolioData.ts           # Única fuente de verdad (contenido, CV, obras, assets)
+  hooks/
+    useActiveTheme.ts          # Tema light/dark según la sección bajo el header
   types/
     portfolio.ts               # Interfaces estrictas del modelo de datos
-  App.tsx                      # Shell temporal de Fase 1
+  App.tsx                      # Shell editorial temporal de Fase 2
   index.css                    # Tailwind, tokens, base, print y reduced-motion
   main.tsx
   vite-env.d.ts
@@ -52,7 +63,7 @@ index.html                     # lang="es", SEO/OG y tipografías (Archivo + Int
 
 Todo el contenido editorial está en `src/data/portfolioData.ts`:
 
-- `siteConfig`: marca, titulación, contacto, SEO y navegación.
+- `siteConfig`: marca, titulación, contacto, SEO, navegación y microcopy de interfaz (`ui`).
 - `aboutContent`: texto íntegro de «Hola!», retrato y datos clave.
 - `resume`: educación, experiencia, softwares, idiomas, cursos y habilidades.
 - `disciplines`: las tres disciplinas (`01`, `02`, `03`).
