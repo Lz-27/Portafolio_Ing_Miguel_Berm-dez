@@ -43,8 +43,14 @@ export interface UiLabels {
   openIndex: string
   closeIndex: string
   cvPdf: string
+  /** Descarga directa del CV cuando existe `cvPdfUrl`. */
+  downloadCv: string
+  /** Etiqueta visible del botón de impresión del CV. */
+  printCvLabel: string
   /** Descripción del botón de CV cuando aún no existe PDF y se ofrece imprimir/guardar. */
   printCv: string
+  /** Etiqueta accesible del grupo de filtros de software. */
+  softwareFilterLabel: string
   brandHome: string
 }
 
@@ -89,6 +95,8 @@ export interface Discipline {
   anchorId: string
   /** Imagen de vista previa para el índice interactivo. */
   previewImage: string
+  /** Proporción nativa de la vista previa como CSS `aspect-ratio`, p. ej. '421 / 318'. */
+  previewAspect: string
 }
 
 /* -------------------------------------------------------------------------- */
@@ -156,7 +164,20 @@ export interface SkillGroup {
   skills: string[]
 }
 
+/** Títulos editoriales del CV (microcopy de contenido, no de interfaz). */
+export interface ResumeHeadings {
+  title: string
+  education: string
+  experience: string
+  software: string
+  languages: string
+  courses: string
+  skills: string
+  gradeLabel: string
+}
+
 export interface ResumeData {
+  headings: ResumeHeadings
   education: EducationEntry[]
   experience: ExperienceEntry[]
   softwareFilters: SoftwareCategoryFilter[]

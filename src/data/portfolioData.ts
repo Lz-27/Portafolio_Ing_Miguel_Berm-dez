@@ -109,7 +109,10 @@ export const siteConfig: SiteConfig = {
     openIndex: 'Abrir índice',
     closeIndex: 'Cerrar índice',
     cvPdf: 'CV PDF',
+    downloadCv: 'Descargar CV PDF',
+    printCvLabel: 'Imprimir CV',
     printCv: 'Imprimir o guardar el CV como PDF',
+    softwareFilterLabel: 'Filtrar software por categoría',
     brandHome: 'Volver al inicio',
   },
   navItems: [
@@ -154,6 +157,16 @@ export const aboutContent: AboutContent = {
 /* -------------------------------------------------------------------------- */
 
 export const resume: ResumeData = {
+  headings: {
+    title: 'Currículum',
+    education: 'Educación',
+    experience: 'Experiencia laboral',
+    software: 'Software',
+    languages: 'Idiomas',
+    courses: 'Cursos',
+    skills: 'Habilidades',
+    gradeLabel: 'Nota media',
+  },
   education: [
     {
       id: 'edu-grado',
@@ -307,6 +320,7 @@ export const disciplines: Discipline[] = [
       'Piezas de modelado y renderizado 3D donde la luz, los materiales y la composición construyen la imagen.',
     anchorId: 'modelado-3d',
     previewImage: entornoArquitectonico,
+    previewAspect: '421 / 318',
   },
   {
     id: 'product',
@@ -317,6 +331,7 @@ export const disciplines: Discipline[] = [
       'Desarrollo de producto: del concepto y el boceto a la definición formal, técnica y de presentación.',
     anchorId: 'diseno-producto',
     previewImage: bmoRenderPrincipal,
+    previewAspect: '378 / 401',
   },
   {
     id: 'graphic',
@@ -327,6 +342,7 @@ export const disciplines: Discipline[] = [
       'Diseño gráfico aplicado a la música y la cultura visual: cartelería, portadas, tipografía y color.',
     anchorId: 'diseno-grafico',
     previewImage: laZowi,
+    previewAspect: '232 / 289',
   },
 ]
 
@@ -808,3 +824,7 @@ export const getDisciplineById = (disciplineId: DisciplineId): Discipline => {
 
 export const formatPieceCount = (count: number): string =>
   `${count} ${count === 1 ? 'pieza' : 'piezas'}`
+
+/** Etiqueta de un enlace de navegación a partir de su ancla (evita duplicar textos). */
+export const getNavLabel = (href: `#${string}`): string =>
+  siteConfig.navItems.find((item) => item.href === href)?.label ?? ''
