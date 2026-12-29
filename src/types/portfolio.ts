@@ -1,0 +1,223 @@
+/**
+ * Modelo de datos del portafolio — Miguel José Bermúdez Vendoiro.
+ *
+ * Todos los componentes consumen estos tipos a través de `src/data/portfolioData.ts`
+ * (única fuente de verdad). Ningún texto de contenido debe vivir en los componentes.
+ */
+
+/* -------------------------------------------------------------------------- */
+/*  Configuración del sitio y contacto                                         */
+/* -------------------------------------------------------------------------- */
+
+export interface NavItem {
+  label: string
+  href: `#${string}`
+}
+
+export interface SocialLink {
+  label: string
+  url: string
+  handle?: string
+}
+
+export interface ContactInfo {
+  email: string | null
+  phone: string | null
+  location: string
+  linkedin: SocialLink | null
+  behance: SocialLink | null
+  instagram: SocialLink | null
+}
+
+export interface SeoConfig {
+  title: string
+  description: string
+}
+
+export interface SiteConfig {
+  /** Marca corta que aparece en el Navbar y el Footer. */
+  brand: string
+  /** Nombre completo del autor. */
+  name: string
+  /** Nombre corto para textos auxiliares. */
+  shortName: string
+  /** Titulación tal y como se muestra en portada. */
+  role: string
+  /** Nombre oficial del grado. */
+  degree: string
+  university: string
+  /** Titular monumental de la portada. */
+  heroTitle: string
+  /** Estado del Trabajo de Fin de Grado. */
+  tfgStatus: string
+  /** URL pública del CV en PDF. `null` oculta la descarga hasta que exista el archivo. */
+  cvPdfUrl: string | null
+  contact: ContactInfo
+  seo: SeoConfig
+  navItems: NavItem[]
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Disciplinas                                                                */
+/* -------------------------------------------------------------------------- */
+
+export type DisciplineId = '3d' | 'product' | 'graphic'
+
+export interface Discipline {
+  id: DisciplineId
+  /** Número editorial: '01' | '02' | '03'. */
+  number: string
+  title: string
+  subtitle: string
+  description: string
+  /** `id` HTML de la sección (sin '#'). */
+  anchorId: string
+  /** Imagen de vista previa para el índice interactivo. */
+  previewImage: string
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Currículum                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export type SoftwareCategory = 'all' | 'cad-3d' | 'graphic'
+
+/** Categorías reales de un software (excluye el filtro "Todos"). */
+export type SoftwareGroup = Exclude<SoftwareCategory, 'all'>
+
+export interface SoftwareCategoryFilter {
+  id: SoftwareCategory
+  label: string
+}
+
+export interface SoftwareItem {
+  id: string
+  name: string
+  category: SoftwareGroup
+  /** URL del SVG monocromático (viewBox 48×48, trazo `currentColor`). */
+  iconSrc: string
+}
+
+export interface EducationEntry {
+  id: string
+  /** Periodo tal y como se muestra: '2022 — 2027'. */
+  period: string
+  degree: string
+  institution: string
+  location?: string
+  grade?: string
+  distinctions?: string[]
+  status?: 'completed' | 'in-progress'
+}
+
+export interface ExperienceEntry {
+  id: string
+  period: string
+  company: string
+  role: string
+  location?: string
+  description?: string
+  current?: boolean
+}
+
+export interface LanguageEntry {
+  id: string
+  language: string
+  level: string
+  institution?: string
+}
+
+export interface CourseEntry {
+  id: string
+  title: string
+  provider: string
+  type: 'course' | 'event'
+  year?: string
+}
+
+export interface SkillGroup {
+  id: string
+  title: string
+  skills: string[]
+}
+
+export interface ResumeData {
+  education: EducationEntry[]
+  experience: ExperienceEntry[]
+  softwareFilters: SoftwareCategoryFilter[]
+  software: SoftwareItem[]
+  languages: LanguageEntry[]
+  courses: CourseEntry[]
+  skillGroups: SkillGroup[]
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Sección "Hola!"                                                            */
+/* -------------------------------------------------------------------------- */
+
+export interface AboutHighlight {
+  label: string
+  value: string
+}
+
+export interface AboutContent {
+  heading: string
+  paragraphs: string[]
+  portrait: ProjectMedia
+  highlights: AboutHighlight[]
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Obras                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export type MediaKind = 'render' | 'poster' | 'logo' | 'sketch' | 'cad' | 'photo'
+
+export interface ProjectMedia {
+  id: string
+  /** URL importada del asset (Vite) o ruta pública. */
+  src: string
+  /** Texto alternativo descriptivo y accesible. */
+  alt: string
+  caption?: string
+  /** Proporción nativa como CSS `aspect-ratio`, p. ej. '237 / 319'. */
+  aspectRatio?: string
+  kind: MediaKind
+  /** Etiqueta editorial cuando el asset es provisional y aún no es la obra final. */
+  placeholderLabel?: string
+}
+
+/** Ranura reservada para material futuro (bocetos, planos, visor 3D, TFG…). */
+export interface ProjectFutureSlot {
+  id: string
+  title: string
+  description: string
+  kind?: MediaKind
+  aspectRatio?: string
+  status: 'planned' | 'available'
+}
+
+export interface Project {
+  id: string
+  slug: string
+  disciplineId: DisciplineId
+  title: string
+  subtitle?: string
+  /** Rol o aportación del autor dentro del proyecto. */
+  role: string
+  collaborators?: string[]
+  year?: string
+  software?: string[]
+  description: string
+  credits?: string
+  /** Marca las obras protagonistas de su disciplina. */
+  featured?: boolean
+  /** Primera imagen = portada / miniatura de la obra. */
+  gallery: ProjectMedia[]
+  futureSlots?: ProjectFutureSlot[]
+  /**
+   * Nota interna de revisión (no debe renderizarse en producción).
+   * Sirve para dejar constancia de datos pendientes de confirmar con el autor.
+   */
+  reviewNote?: string
+}
