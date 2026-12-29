@@ -1,16 +1,76 @@
-# React + Vite
+# Portafolio — Miguel José Bermúdez Vendoiro
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Portafolio web interactivo de **Miguel José Bermúdez Vendoiro**, Ingeniero en Diseño Industrial y Desarrollo del Producto (Universidad de Sevilla).
 
-Currently, two official plugins are available:
+Dirección estética: **Swiss Design / Brutalismo Minimalista Editorial**. Marco monocromático (`#FFFFFF` / `#000000`), líneas de `1px`, bordes rectos y amplio espacio negativo. El color pertenece exclusivamente a la obra.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+El plan de trabajo completo vive en [`PLAN_DE_DESARROLLO.md`](./PLAN_DE_DESARROLLO.md).
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** + **Vite 8** + **TypeScript 7** (estricto)
+- **Tailwind CSS 4** (`@tailwindcss/vite`) + tokens CSS propios
+- **Framer Motion** y **Lucide React**
+- **pnpm** como gestor de paquetes
+- **oxlint** para análisis estático
 
-## Expanding the Oxlint configuration
+## Scripts
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+pnpm install        # instalar dependencias
+pnpm dev            # servidor de desarrollo
+pnpm typecheck      # tsc -b (proyectos app + node)
+pnpm lint           # oxlint
+pnpm build          # tsc -b && vite build
+pnpm preview        # previsualizar el build
+```
+
+## Estructura
+
+```text
+public/
+  favicon.svg                  # Monograma MBV.
+src/
+  assets/
+    images/
+      fuente/                  # 21 láminas originales (referencia, no se importan)
+      perfil/                  # Retrato
+      3d/ producto/ grafico/   # Recortes de obras en uso
+    logos/                     # 8 SVGs monocromáticos de software (currentColor)
+  data/
+    portfolioData.ts           # Única fuente de verdad (contenido, CV, obras, assets)
+  types/
+    portfolio.ts               # Interfaces estrictas del modelo de datos
+  App.tsx                      # Shell temporal de Fase 1
+  index.css                    # Tailwind, tokens, base, print y reduced-motion
+  main.tsx
+  vite-env.d.ts
+index.html                     # lang="es", SEO/OG y tipografías (Archivo + Inter)
+```
+
+## Editar contenido
+
+Todo el contenido editorial está en `src/data/portfolioData.ts`:
+
+- `siteConfig`: marca, titulación, contacto, SEO y navegación.
+- `aboutContent`: texto íntegro de «Hola!», retrato y datos clave.
+- `resume`: educación, experiencia, softwares, idiomas, cursos y habilidades.
+- `disciplines`: las tres disciplinas (`01`, `02`, `03`).
+- `projects`: catálogo de obras. Para añadir una obra basta con incorporar un objeto al array; los contadores se calculan con `getDisciplineProjectCount` / `formatPieceCount`.
+
+## Assets
+
+Las láminas originales aportadas por el autor están en `src/assets/images/fuente/` y se usaron para transcribir el contenido y recortar las imágenes individuales de cada obra.
+
+> **Nota:** los recortes derivan de láminas de 800×450 px. Son funcionales para desarrollo, pero antes de publicar deben sustituirse por los archivos finales en alta resolución (mismos nombres de archivo para no tocar los imports).
+
+Los 8 iconos de `src/assets/logos/` son SVGs monocromáticos provisionales (`viewBox="0 0 48 48"`, `currentColor`) pensados para usarse como máscara CSS o SVG en línea, y pueden sustituirse por los logotipos oficiales.
+
+## Pendientes antes de publicar
+
+Los puntos abiertos están marcados con `TODO(confirmar)` en `src/data/portfolioData.ts` y detallados en el registro de ejecución del plan:
+
+- Ortografía de colaboradoras («Clara Rodrigo Penis», «Laura Dalmau»).
+- Año y software de cada obra; LinkedIn y Behance.
+- CV en PDF (`public/cv-miguel-bermudez.pdf` → `cvPdfUrl`).
+- Assets finales en alta resolución y metadatos `og:url` / `og:image`.
