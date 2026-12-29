@@ -34,6 +34,20 @@ export interface SeoConfig {
   description: string
 }
 
+/** Microcopy de interfaz reutilizable (accesibilidad, navegación y acciones). */
+export interface UiLabels {
+  skipToContent: string
+  primaryNav: string
+  indexNav: string
+  indexLabel: string
+  openIndex: string
+  closeIndex: string
+  cvPdf: string
+  /** Descripción del botón de CV cuando aún no existe PDF y se ofrece imprimir/guardar. */
+  printCv: string
+  brandHome: string
+}
+
 export interface SiteConfig {
   /** Marca corta que aparece en el Navbar y el Footer. */
   brand: string
@@ -54,6 +68,7 @@ export interface SiteConfig {
   cvPdfUrl: string | null
   contact: ContactInfo
   seo: SeoConfig
+  ui: UiLabels
   navItems: NavItem[]
 }
 

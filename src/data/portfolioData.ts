@@ -101,6 +101,17 @@ export const siteConfig: SiteConfig = {
     description:
       'Portafolio de Miguel José Bermúdez Vendoiro, Ingeniero en Diseño Industrial y Desarrollo del Producto por la Universidad de Sevilla: modelado y renderizado 3D, diseño de producto y diseño gráfico.',
   },
+  ui: {
+    skipToContent: 'Saltar al contenido',
+    primaryNav: 'Navegación principal',
+    indexNav: 'Índice de contenidos',
+    indexLabel: 'Índice',
+    openIndex: 'Abrir índice',
+    closeIndex: 'Cerrar índice',
+    cvPdf: 'CV PDF',
+    printCv: 'Imprimir o guardar el CV como PDF',
+    brandHome: 'Volver al inicio',
+  },
   navItems: [
     { label: 'Sobre mí', href: '#hola' },
     { label: 'CV', href: '#cv' },
