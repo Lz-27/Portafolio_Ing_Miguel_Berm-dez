@@ -42,17 +42,22 @@ src/
       Navbar.tsx               # Header fijo con inversión claro/oscuro
       IndexOverlay.tsx         # Índice fullscreen accesible por teclado
     sections/
+      Hero.tsx                 # Portada «Portafolio» a ancho completo con parallax leve
+      About.tsx                # «Hola!»: retrato enmarcado, narrativa y ficha clave
+      Resume.tsx               # CV a dos columnas con impresión/descarga
+      EditorialIndex.tsx       # Índice 01 / 02 / 03 con preview flotante al hover
       ChapterDivider.tsx       # Banda negra 01 / 02 / 03 con contador y flecha
     ui/
       CurvedArrow.tsx          # Flecha curva de marca (animada con Framer Motion)
       ReadingProgress.tsx      # Barra de progreso de lectura de 2px
+      SoftwareGrid.tsx         # Retícula filtrable de software (Todos / CAD & 3D / Gráfico)
   data/
     portfolioData.ts           # Única fuente de verdad (contenido, CV, obras, assets)
   hooks/
     useActiveTheme.ts          # Tema light/dark según la sección bajo el header
   types/
     portfolio.ts               # Interfaces estrictas del modelo de datos
-  App.tsx                      # Shell editorial temporal de Fase 2
+  App.tsx                      # Shell editorial (secciones narrativas Fase 3; capítulos y contacto provisionales)
   index.css                    # Tailwind, tokens, base, print y reduced-motion
   main.tsx
   vite-env.d.ts
@@ -63,10 +68,10 @@ index.html                     # lang="es", SEO/OG y tipografías (Archivo + Int
 
 Todo el contenido editorial está en `src/data/portfolioData.ts`:
 
-- `siteConfig`: marca, titulación, contacto, SEO, navegación y microcopy de interfaz (`ui`).
+- `siteConfig`: marca, titulación, contacto, SEO, navegación y microcopy de interfaz (`ui`). Los rótulos de sección se leen con `getNavLabel(href)`.
 - `aboutContent`: texto íntegro de «Hola!», retrato y datos clave.
-- `resume`: educación, experiencia, softwares, idiomas, cursos y habilidades.
-- `disciplines`: las tres disciplinas (`01`, `02`, `03`).
+- `resume`: títulos editoriales (`headings`), educación, experiencia, softwares y filtros, idiomas, cursos y habilidades.
+- `disciplines`: las tres disciplinas (`01`, `02`, `03`) con su ancla, imagen y proporción de vista previa (`previewAspect`).
 - `projects`: catálogo de obras. Para añadir una obra basta con incorporar un objeto al array; los contadores se calculan con `getDisciplineProjectCount` / `formatPieceCount`.
 
 ## Assets
