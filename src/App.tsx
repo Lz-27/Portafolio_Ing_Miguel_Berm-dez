@@ -2,28 +2,29 @@ import { useCallback, useState } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { IndexOverlay } from './components/layout/IndexOverlay'
 import { Navbar } from './components/layout/Navbar'
+import { About } from './components/sections/About'
 import { ChapterDivider } from './components/sections/ChapterDivider'
+import { EditorialIndex } from './components/sections/EditorialIndex'
+import { Hero } from './components/sections/Hero'
+import { Resume } from './components/sections/Resume'
 import { ReadingProgress } from './components/ui/ReadingProgress'
 import {
-  aboutContent,
   disciplines,
   formatPieceCount,
   getDisciplineProjectCount,
+  getNavLabel,
   getProjectsByDiscipline,
-  resume,
   siteConfig,
 } from './data/portfolioData'
 import { useActiveTheme } from './hooks/useActiveTheme'
 
-const navLabel = (href: `#${string}`): string =>
-  siteConfig.navItems.find((item) => item.href === href)?.label ?? ''
-
 /**
- * Shell editorial temporal de la Fase 2: integra Navbar adaptativo, IndexOverlay,
- * ReadingProgress y ChapterDivider sobre secciones mínimas con datos reales para
- * validar navegación, inversión de tema y accesibilidad. Las secciones narrativas
- * (Hero, About, Resume, EditorialIndex y catálogo de obras) se implementan en las
- * fases 3 y 4 del plan.
+ * Shell editorial del portafolio. Integra la navegación adaptativa (Navbar,
+ * IndexOverlay y ReadingProgress) con las secciones narrativas definitivas de
+ * la Fase 3 (Hero, About, Resume y EditorialIndex).
+ *
+ * Los capítulos de obras y el bloque de contacto son todavía estructuras
+ * provisionales: el catálogo real llega en la Fase 4 y el Footer en la Fase 5.
  */
 export default function App() {
   const [indexOpen, setIndexOpen] = useState(false)
@@ -47,118 +48,13 @@ export default function App() {
       <IndexOverlay open={indexOpen} onClose={closeIndex} />
 
       <main id="contenido" className="scroll-mt-16 bg-canvas text-ink">
-        {/* Portada temporal — se sustituye en Fase 3 */}
-        <section
-          id="inicio"
-          data-theme="light"
-          className="flex min-h-svh flex-col justify-end px-5 pb-10 pt-28 md:px-10 md:pb-14"
-        >
-          <h1 className="font-display text-[clamp(3.25rem,15.2vw,15rem)] font-black leading-[0.8] tracking-display">
-            {siteConfig.heroTitle}
-          </h1>
-          <div className="mt-8 grid gap-4 border-t border-ink pt-5 md:grid-cols-2">
-            <p className="max-w-md text-sm font-light md:text-base">{siteConfig.name}</p>
-            <p className="max-w-md text-sm font-light text-muted-light md:justify-self-end md:text-right md:text-base">
-              {siteConfig.role}
-            </p>
-          </div>
-        </section>
+        <Hero />
 
-        {/* Hola! temporal — se sustituye en Fase 3 */}
-        <section
-          id="hola"
-          data-theme="light"
-          className="border-t border-subtle-light px-5 py-20 md:px-10 md:py-28"
-        >
-          <div className="grid gap-10 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <p className="font-numeric text-xs uppercase tracking-[0.2em] text-muted-light">
-                {navLabel('#hola')}
-              </p>
-              <h2 className="mt-4 font-display text-[clamp(3.5rem,8vw,7rem)] font-black leading-[0.85] tracking-heading">
-                {aboutContent.heading}
-              </h2>
-            </div>
-            <div className="space-y-5 md:col-span-7 md:pt-10">
-              {aboutContent.paragraphs.slice(0, 2).map((paragraph) => (
-                <p
-                  key={paragraph}
-                  className="max-w-[62ch] text-base font-light leading-relaxed md:text-lg"
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
+        <About />
 
-        {/* CV temporal — se sustituye en Fase 3 */}
-        <section
-          id="cv"
-          data-theme="light"
-          className="border-t border-subtle-light px-5 py-20 md:px-10 md:py-28"
-        >
-          <div className="grid gap-10 md:grid-cols-12">
-            <div className="md:col-span-4">
-              <p className="font-numeric text-xs uppercase tracking-[0.2em] text-muted-light">
-                {navLabel('#cv')}
-              </p>
-              <h2 className="mt-4 font-display text-[clamp(3.5rem,8vw,7rem)] font-black leading-[0.85] tracking-heading">
-                {siteConfig.shortName}
-              </h2>
-            </div>
-            <div className="md:col-span-8">
-              <ul className="border-t border-ink">
-                {resume.education.map((entry) => (
-                  <li
-                    key={entry.id}
-                    className="grid gap-1 border-b border-subtle-light py-4 sm:grid-cols-[9rem_1fr] sm:gap-6"
-                  >
-                    <span className="font-numeric text-xs text-muted-light">{entry.period}</span>
-                    <div>
-                      <p className="font-medium">{entry.degree}</p>
-                      <p className="text-sm text-muted-light">{entry.institution}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-6 text-sm text-muted-light">
-                {resume.software.map((item) => item.name).join(' · ')}
-              </p>
-            </div>
-          </div>
-        </section>
+        <Resume />
 
-        {/* Índice temporal — se sustituye en Fase 3 */}
-        <section
-          id="indice"
-          data-theme="light"
-          className="border-t border-subtle-light px-5 py-20 md:px-10 md:py-28"
-        >
-          <h2 className="font-display text-[clamp(3.5rem,8vw,7rem)] font-black leading-[0.85] tracking-heading">
-            {navLabel('#indice')}
-          </h2>
-          <ul className="mt-12 border-t border-ink">
-            {disciplines.map((discipline) => (
-              <li key={discipline.id} className="border-b border-subtle-light">
-                <a
-                  href={`#${discipline.anchorId}`}
-                  className="flex items-baseline gap-4 py-5 transition-colors hover:text-muted-light md:gap-8"
-                >
-                  <span className="w-8 font-numeric text-xs text-muted-light md:text-sm">
-                    {discipline.number}
-                  </span>
-                  <span className="flex-1 font-display text-2xl font-bold tracking-heading md:text-4xl">
-                    {discipline.title}
-                  </span>
-                  <span className="font-numeric text-xs text-muted-light">
-                    {formatPieceCount(getDisciplineProjectCount(discipline.id))}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <EditorialIndex />
 
         {/* Capítulos: banda oscura + obras — el catálogo completo llega en Fase 4 */}
         {disciplines.map((discipline) => (
@@ -199,13 +95,13 @@ export default function App() {
         <section
           id="contacto"
           data-theme="light"
-          className="min-h-[60vh] border-t border-subtle-light px-5 py-20 md:px-10 md:py-28"
+          className="scroll-mt-16 border-t border-subtle-light px-5 py-20 md:px-10 md:py-28"
         >
           <p className="font-numeric text-xs uppercase tracking-[0.2em] text-muted-light">
-            {navLabel('#contacto')}
+            {getNavLabel('#contacto')}
           </p>
           <h2 className="mt-4 font-display text-[clamp(3rem,7vw,6rem)] font-black leading-[0.85] tracking-heading">
-            {navLabel('#contacto')}
+            {getNavLabel('#contacto')}
           </h2>
           <p className="mt-6 text-base font-light text-muted-light">
             {siteConfig.contact.location} · {siteConfig.contact.phone}
