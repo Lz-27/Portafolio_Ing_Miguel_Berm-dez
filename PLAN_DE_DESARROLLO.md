@@ -136,22 +136,22 @@ Portafolio-Ing-Migue-_Bermúdez/
 ## 4. Plan de Ejecución por Fases
 
 ### Fase 0 — Preparación y Migración Técnica
-- [ ] Confirmar ubicación definitiva del código (mantener subcarpeta `Portafolio-Ing-Migue-_Bermúdez/` o renombrar/subir a raíz).
-- [ ] Revisar si la skill `impeccable` / guías `frontend-design` están activas antes de codificar UI; respetar sus principios de tensión tipográfica, ritmo espacial y cero estética genérica.
-- [ ] Instalar dependencias en la carpeta del proyecto Vite (usando `pnpm`):
+- [x] Confirmar ubicación definitiva del código (mantener subcarpeta `Portafolio-Ing-Migue-_Bermúdez/` o renombrar/subir a raíz). → Se mantiene la raíz del repositorio como carpeta del proyecto Vite.
+- [x] Revisar si la skill `impeccable` / guías `frontend-design` están activas antes de codificar UI; respetar sus principios de tensión tipográfica, ritmo espacial y cero estética genérica. → Skill `impeccable` revisada; el brief del plan manda sobre el sistema visual.
+- [x] Instalar dependencias en la carpeta del proyecto Vite (usando `pnpm`):
   - Producción: `framer-motion`, `lucide-react`
-  - Desarrollo: `typescript`, `tailwindcss`, `@tailwindcss/vite` (verificar compatibilidad con Vite 8)
-- [ ] Crear `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json` (modo `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`).
-- [ ] Migrar `vite.config.js` → `vite.config.ts`, `src/main.jsx` → `src/main.tsx`, `src/App.jsx` → `src/App.tsx`; eliminar `src/App.css` si deja de usarse.
-- [ ] Actualizar `index.html`: `lang="es"`, `<title>Miguel José Bermúdez — Portafolio de Diseño Industrial</title>`, metadatos SEO / Open Graph y carga de tipografías (*Archivo* / *Inter Tight* + *Inter*).
-- [ ] Configurar `src/index.css` con `@import "tailwindcss"`, variables CSS de `<design_system>`, `tabular-nums`, smooth scroll, estilos `@media print` para el CV y soporte `prefers-reduced-motion`.
+  - Desarrollo: `typescript`, `tailwindcss`, `@tailwindcss/vite` (verificar compatibilidad con Vite 8) → Añadido también `@types/node`.
+- [x] Crear `tsconfig.json`, `tsconfig.app.json`, `tsconfig.node.json` (modo `strict: true`, `noUnusedLocals: true`, `noUnusedParameters: true`).
+- [x] Migrar `vite.config.js` → `vite.config.ts`, `src/main.jsx` → `src/main.tsx`, `src/App.jsx` → `src/App.tsx`; eliminar `src/App.css` si deja de usarse. → Eliminados también los assets de plantilla (`hero.png`, `react.svg`, `vite.svg`, `public/icons.svg`).
+- [x] Actualizar `index.html`: `lang="es"`, `<title>Miguel José Bermúdez — Portafolio de Diseño Industrial</title>`, metadatos SEO / Open Graph y carga de tipografías (*Archivo* / *Inter Tight* + *Inter*). → Incluido favicon monograma `MBV.` en `public/favicon.svg`.
+- [x] Configurar `src/index.css` con `@import "tailwindcss"`, variables CSS de `<design_system>`, `tabular-nums`, smooth scroll, estilos `@media print` para el CV y soporte `prefers-reduced-motion`.
 
-**Criterio de salida:** `pnpm run build`, `pnpm exec tsc --noEmit` y `pnpm run lint` finalizan sin errores.
+**Criterio de salida:** `pnpm run build`, `pnpm exec tsc --noEmit` y `pnpm run lint` finalizan sin errores. → Verificado (el typecheck real de los proyectos referenciados se ejecuta con `pnpm run typecheck` → `tsc -b`).
 
 ---
 
 ### Fase 1 — Modelo de Datos Tipado y Assets Placeholder
-- [ ] Crear `src/types/portfolio.ts` con interfaces estrictas:
+- [x] Crear `src/types/portfolio.ts` con interfaces estrictas:
   - `SiteConfig` / `ContactInfo` (email, ubicación, LinkedIn, Behance, Instagram, `cvPdfUrl`, estado TFG)
   - `DisciplineId = '3d' | 'product' | 'graphic'`
   - `Discipline` (`id`, `number`, `title`, `subtitle`, `description`, `anchorId`, `previewImage`)
@@ -160,59 +160,67 @@ Portafolio-Ing-Migue-_Bermúdez/
   - `EducationEntry`, `ExperienceEntry`, `LanguageEntry`, `CourseEntry`, `SkillGroup`
   - `ProjectMedia` (`src`, `alt`, `caption?`, `aspectRatio?`, `kind: 'render' | 'poster' | 'logo' | 'sketch' | 'cad' | 'photo'`, `placeholderLabel?`)
   - `Project` (`id`, `slug`, `disciplineId`, `title`, `subtitle?`, `role`, `collaborators?`, `year?`, `software?`, `description`, `credits?`, `featured?`, `gallery: ProjectMedia[]`, `futureSlots?`, `reviewNote?`)
-- [ ] Crear `src/data/portfolioData.ts` como **única fuente de verdad**, incluyendo:
+  - Añadidos: `NavItem`, `SocialLink`, `SeoConfig`, `SoftwareGroup`, `SoftwareCategoryFilter`, `AboutContent`, `AboutHighlight`, `ResumeData`, `ProjectFutureSlot` y `MediaKind`.
+- [x] Crear `src/data/portfolioData.ts` como **única fuente de verdad**, incluyendo:
   - Portada (`Portafolio`, nombre completo, titulación).
-  - Los **5 párrafos íntegros** de la sección `Hola!` + resumen rápido (Sevilla/Cádiz, Estado TFG, Prácticas DIACO 2026).
-  - Todo el **CV exacto**: Educación (3 registros con notas `7,73`, `9,76`, Matrícula de Honor en Informática y beca `2026/2027`), Experiencia (`2026 — DIACO Muebles A Medida`), 8 Softwares (`CAD / 3D / Ingeniería` y `Diseño Gráfico / Postproducción`), Idiomas (`Español`, `Inglés B2 — Cambridge`), Cursos/Eventos (`Domestika` x4, `OFFF Sevilla`), Habilidades (`Diseño` x6, `Personales` x6).
+  - Los **5 párrafos íntegros** de la sección `Hola!` + resumen rápido (Sevilla/Cádiz, Estado TFG, Prácticas DIACO 2026). → Texto transcrito literalmente de la lámina original.
+  - Todo el **CV exacto**: Educación (3 registros con notas `7,73`, `9,76`, Matrícula de Honor en Informática y beca `2026/2027`), Experiencia (`2026 — DIACO Muebles A Medida`), 8 Softwares (`CAD / 3D / Ingeniería` y `Diseño Gráfico / Postproducción`), Idiomas (`Español`, `Inglés B2 — Cambridge`), Cursos/Eventos (`Domestika` x4, `OFFF Sevilla`), Habilidades (`Diseño` x6, `Personales` x6). → Datos corregidos con la lámina CV: grado 2022–2027, bachillerato 2019–2021 (IES Cornelio Balbo, 9,76), conservatorio 2012–2018; Domestika = Photoshop, Lightroom Classic, Premiere Pro e Illustrator; OFFF = «Positioning Seville: 2029 and Beyond».
   - Las **3 Disciplinas** (`01 Modelado y Renderizado 3D` — errata corregida, `02 Diseño de Producto`, `03 Diseño Gráfico`).
-  - Las **6 Obras** con sus títulos, subtítulos, créditos y comentarios `TODO:` claros (ej. confirmar ortografía exacta de `"Clara Rodrigo ..."` en *Entorno arquitectónico*; añadir `year`, `software`, `email`, redes).
-  - Ranuras preparadas en *BMO — Sacapuntas eléctrico* para bocetos, planos CAD / vistas técnicas y un futuro visor 3D opcional; más ejemplo comentado para agregar rápidamente el TFG o nuevos proyectos.
-- [ ] Preparar estructura `src/assets/images/` y `src/assets/logos/`:
-  - Placeholders tipográficos monocromáticos limpios (SVG/componentes con estética editorial) cuando aún falte la imagen real, de modo que todo el layout mantenga proporciones exactas sin romper el diseño ni usar fotos stock ajenas.
-  - Los 8 iconos SVG monocromáticos (`SolidWorks`, `Rhinoceros 3D`, `CATIA`, `Autodesk Inventor`, `Autodesk AutoCAD`, `Adobe Photoshop`, `Adobe Illustrator`, `CorelDRAW`) con `currentColor` y caja uniforme.
+  - Las **6 Obras** con sus títulos, subtítulos, créditos y comentarios `TODO:` claros (ej. confirmar ortografía exacta de `"Clara Rodrigo ..."` en *Entorno arquitectónico*; añadir `year`, `software`, `email`, redes). → **Actualizado:** las 21 láminas originales aportadas por el autor revelan **13 obras reales** (3 de 3D, 2 de Producto, 8 de Gráfico). El catálogo las recoge todas; los contadores siguen derivándose del array.
+  - Ranuras preparadas en *BMO — Sacapuntas eléctrico* para bocetos, planos CAD / vistas técnicas y un futuro visor 3D opcional; más ejemplo comentado para agregar rápidamente el TFG o nuevos proyectos. → Bocetos, CAD, renders y prototipado ya están cubiertos con material real; `futureSlots` reserva planos acotados, visor 3D y vídeo de funcionamiento.
+- [x] Preparar estructura `src/assets/images/` y `src/assets/logos/`:
+  - Placeholders tipográficos monocromáticos limpios (SVG/componentes con estética editorial) cuando aún falte la imagen real, de modo que todo el layout mantenga proporciones exactas sin romper el diseño ni usar fotos stock ajenas. → Sustituidos por recortes reales extraídos de las láminas (mejor material disponible); las láminas fuente se conservan en `src/assets/images/fuente/`. Los recortes son de baja resolución (800×450 de origen) y deberán reemplazarse por los archivos finales en alta resolución.
+  - Los 8 iconos SVG monocromáticos (`SolidWorks`, `Rhinoceros 3D`, `CATIA`, `Autodesk Inventor`, `Autodesk AutoCAD`, `Adobe Photoshop`, `Adobe Illustrator`, `CorelDRAW`) con `currentColor` y caja uniforme. → Creados como SVGs provisionales (viewBox 48×48, `currentColor`) en `src/assets/logos/`.
 
-**Criterio de salida:** Cero strings de contenido duplicados o hardcodeados en componentes; `portfolioData.ts` compila bajo TypeScript estricto.
+**Criterio de salida:** Cero strings de contenido duplicados o hardcodeados en componentes; `portfolioData.ts` compila bajo TypeScript estricto. → Verificado con `pnpm run typecheck`, `pnpm run lint` y `pnpm run build`. `App.tsx` es solo un shell temporal de validación hasta la Fase 3.
 
 ---
 
 ### Fase 2 — Primitivas UI, Navegación y Sistema Editorial
-- [ ] `src/components/ui/CurvedArrow.tsx`: Componente SVG parametrizable (tamaño, `strokeWidth`, dirección y variante de hover con `framer-motion`).
-- [ ] `src/components/ui/ReadingProgress.tsx`: Barra superior de `1px–2px` impulsada por `useScroll` + `useSpring` (color adaptativo según contraste de sección).
-- [ ] `src/hooks/useActiveTheme.ts`: Hook con `IntersectionObserver` que detecta si el viewport superior está sobre una sección clara (`#FFFFFF`) o negra (`#000000`) para invertir el estilo del `Navbar` con transición suave.
-- [ ] `src/components/layout/Navbar.tsx`:
+- [x] `src/components/ui/CurvedArrow.tsx`: Componente SVG parametrizable (tamaño, `strokeWidth`, dirección y variante de hover con `framer-motion`). → Trazo reconstruido a partir de la flecha de las láminas originales (asta horizontal + dos barbas cóncavas, `viewBox 96×48`, `currentColor`). Soporta `direction` (`right`/`left`), `size`, `strokeWidth` y `effect` (`nudge`/`draw`/`none`); hereda el estado `hover` de ancestros `motion` y se desactiva con `prefers-reduced-motion`.
+- [x] `src/components/ui/ReadingProgress.tsx`: Barra superior de `1px–2px` impulsada por `useScroll` + `useSpring` (color adaptativo según contraste de sección). → 2px, `origin-left`, color `bg-ink`/`bg-canvas` según el tema recibido; sin spring cuando el usuario pide movimiento reducido.
+- [x] `src/hooks/useActiveTheme.ts`: Hook con `IntersectionObserver` que detecta si el viewport superior está sobre una sección clara (`#FFFFFF`) o negra (`#000000`) para invertir el estilo del `Navbar` con transición suave. → Sondea una banda de 1px a la altura del header (`probeOffset = 72`) y prioriza la sección `[data-theme]` más profunda cuando hay anidamientos (banda negra dentro de sección clara). Se recalcula con `resize` y cambios del DOM.
+- [x] `src/components/layout/Navbar.tsx`:
   - Marca `MBV.` a la izquierda.
   - Enlaces compactos (`Sobre mí`, `CV`, `Proyectos`, `Contacto`).
   - Trigger `Índice` (abre `IndexOverlay`) y enlace/botón `CV PDF`.
   - Versión móvil limpia y accesible (sin saturar la barra superior).
-- [ ] `src/components/layout/IndexOverlay.tsx`:
+  - → Header fijo de 64px con inversión claro/oscuro (`data-nav-theme`). Enlaces visibles desde `lg`; en móvil solo marca + `Índice`. `CV PDF` descarga si `cvPdfUrl` existe o imprime/guarda como PDF con `window.print()` mientras sea `null`.
+- [x] `src/components/layout/IndexOverlay.tsx`:
   - Overlay fullscreen `#000000` con `AnimatePresence`.
   - Navegación directa a `Hola!`, `CV`, `01`, `02`, `03` y `Contacto`, con flechas curvas y cierre por tecla `ESC` o clic fuera, además de bloqueo de scroll del `body` y retorno de foco al disparador.
-- [ ] `src/components/sections/ChapterDivider.tsx`:
+  - → `role="dialog"`, `aria-modal`, `aria-labelledby`, trampa de foco (`Tab`/`Shift+Tab`), foco inicial en «Cerrar índice», bloqueo de scroll en `html`/`body` y scrollbar oscuro discreto (`.scrollbar-editorial`). Enlaces construidos desde `portfolioData` (sin texto duplicado); el scroll al ancla se ejecuta tras cerrar y restaurar el scroll.
+- [x] `src/components/sections/ChapterDivider.tsx`:
   - Banda editorial negra a ancho completo con número `tabular-nums` (`01`, `02`, `03`), título grande (`-0.04em`), contador dinámico de piezas y `CurvedArrow` animada.
+  - → Marca `data-theme="dark"` para la inversión del header; `id` opcional con `scroll-mt-16` y `aria-labelledby`; la flecha se desplaza con el hover de toda la banda.
 
-**Criterio de salida:** Navegación adaptativa claro/oscuro fluida, overlay accesible por teclado y componentes base sin lógica acoplada.
+**Criterio de salida:** Navegación adaptativa claro/oscuro fluida, overlay accesible por teclado y componentes base sin lógica acoplada. → Verificado en `pnpm run preview` (Chromium): inversión del header al cruzar las bandas negras, overlay con foco atrapado, `ESC`, retorno de foco, `aria-expanded`, navegación por anclas y ausencia de scroll horizontal en 375, 768, 1280 y 1920px.
 
 ---
 
 ### Fase 3 — Secciones Narrativas Principales (Portada, Perfil, CV, Índice)
-- [ ] `src/components/sections/Hero.tsx`:
+- [x] `src/components/sections/Hero.tsx`:
   - Altura `min-h-[90vh]` / `100svh` bien equilibrada.
   - Display gigante `Portafolio` a ancho de pantalla (`clamp()` calibrado en 320px–1920px sin scrollbar horizontal).
   - Sub-etiqueta izquierda (`Miguel José Bermúdez Vendoiro`) y derecha (`Ingeniero en Diseño Industrial y Desarrollo del Producto`) con `font-weight: 300`.
   - Entrada tipo imprenta sutil (`opacity` + `clipPath`/`y` contenido, sin rebote) y parallax tipográfico muy leve con `useScroll` + `useTransform`.
-- [ ] `src/components/sections/About.tsx` (`Hola!`):
+  - → `min-h-svh`, entrada contenida desde debajo de la línea base (`y: 140%` → `0` + `opacity`) y parallax de 72px sobre el titular. La escala usa la utilidad `.hero-display` con `cqw` (`clamp(2.5rem, calc(100cqw / 4.75), 30rem)`) y `container-type: inline-size`: ocupa exactamente el ancho útil, excluye el scrollbar clásico y se verificó de 320px a 1920px sin desbordes.
+- [x] `src/components/sections/About.tsx` (`Hola!`):
   - Layout asimétrico en retícula de 12 columnas.
   - Retrato vertical con **borde negro sólido recto (`4px–6px`)** sobre `#FFFFFF`, `0px` de radio.
   - Narrativa íntegra (5 párrafos) con ancho de lectura óptimo (`max-w-[62ch]`) y ficha inferior/lateral con datos clave (Ubicación Sevilla/Cádiz, Estado TFG, Prácticas DIACO 2026) separados por líneas `1px`.
-- [ ] `src/components/sections/Resume.tsx` (`CV`) + `src/components/ui/SoftwareGrid.tsx`:
+  - → Retrato `md:col-span-4 lg:col-span-5` con marco de `var(--portrait-frame-width)` (5px) y pie de foto; narrativa y ficha `dl` de 4 filas a la derecha (`md:col-span-7 md:col-start-6 lg:col-span-6 lg:col-start-7`). La ficha pasa a dos columnas solo desde `lg` para evitar columnas estrechas en tablet.
+- [x] `src/components/sections/Resume.tsx` (`CV`) + `src/components/ui/SoftwareGrid.tsx`:
   - Dos columnas limpias sobre `#FFFFFF` con líneas horizontales `1px` estilo ficha técnica industrial.
   - Bloque **Software** con filtros suaves (`Todos` / `CAD & 3D` / `Gráfico`) usando `layout` / `AnimatePresence` discreto y retícula monocromática de los 8 SVGs.
   - Botón dual: **Descargar CV PDF** (cuando `cvPdfUrl` exista) y/o **Imprimir CV** (`window.print()` con hoja de estilos limpia).
-- [ ] `src/components/sections/EditorialIndex.tsx` (`Índice`):
+  - → Dos columnas desde `lg` (apiladas en móvil/tablet); títulos de bloque en `resume.headings` y microcopy en `siteConfig.ui`. `SoftwareGrid` recibe datos por props, usa `aria-pressed`, fondo activo deslizante con `layoutId` y `AnimatePresence mode="popLayout"`. Acciones con `data-print-hide`.
+- [x] `src/components/sections/EditorialIndex.tsx` (`Índice`):
   - Composición fiel al original: gran espacio negativo arriba-izquierda y lista numerada abajo-derecha (`01`, `02`, `03`).
   - Smooth scroll a cada capítulo y **preview flotante discreta** de la disciplina al pasar el cursor (solo escritorio `hover: hover`, sin degradar móvil ni generar layout shift).
+  - → Lista a la derecha (`md:w-[62%] lg:w-[48%]`) con líneas negras de 1px; preview `fixed` anclada a la izquierda de la lista que acompaña al cursor en vertical, visible solo con `(hover: hover) and (pointer: fine)` y `lg+`, con `aria-hidden` y sin alterar `scrollHeight`.
 
-**Criterio de salida:** Fidelidad compositiva con las láminas originales, responsive sólido desde `375px` hasta `1920px` y cero desbordes horizontales.
+**Criterio de salida:** Fidelidad compositiva con las láminas originales, responsive sólido desde `375px` hasta `1920px` y cero desbordes horizontales. → Verificado en Chromium headless (320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px): sin scroll horizontal ni elementos desbordados; anclas del navbar a 64px; overlay → capítulo con header invertido; filtros de software (8 / 5 / 3 piezas); preview del índice sin layout shift; `@media print` oculta navbar y acciones del CV.
 
 ---
 
@@ -299,4 +307,57 @@ Portafolio-Ing-Migue-_Bermúdez/
 - [ ] Cartel 2: *"SIN CARNÉ" — Starring Bad Gyal*
 - [ ] Cartel 3: *"Quiero Decirte" — Abraham Mateo y Ana Mena*
 - [ ] CV final en PDF (`public/cv-miguel-bermudez.pdf`)
-- [ ] Email, LinkedIn, Behance/Instagram y año/software exacto de cada proyecto
+- [x] Email (`miguel90es@gmail.com`), teléfono (`620 956 175`) e Instagram (`@miguelbdez.ph`) — tomados de la lámina de contacto
+- [ ] LinkedIn, Behance y año/software exacto de cada proyecto
+
+---
+
+## 7. Registro de Ejecución
+
+### 29/12/2026 — Fase 0 + Fase 1 completadas (rama `ai-changes`)
+
+- **Entorno:** proyecto Vite en la raíz del repositorio; `pnpm` como gestor. Se reinstaló `node_modules` porque la copia inicial apuntaba al store virtual de otra ruta.
+- **Stack operativo:** React 19 + Vite 8 + TypeScript 7 (`strict`, `noUnusedLocals`, `noUnusedParameters`) + Tailwind CSS 4 (`@tailwindcss/vite`) + Framer Motion + Lucide React; `oxlint`.
+- **Scripts:** `dev`, `build` (`tsc -b && vite build`), `typecheck` (`tsc -b`), `lint`, `preview`.
+- **Hallazgo importante:** durante la ejecución el autor incorporó **21 láminas originales** (800×450) del portafolio anterior. Se conservaron sin modificar en `src/assets/images/fuente/` y se usaron para:
+  1. Transcribir el contenido real: 5 párrafos de «Hola!», CV completo, créditos, textos de BMO y HW 550, contacto.
+  2. Recortar las imágenes individuales de cada obra en `src/assets/images/{perfil,3d,producto,grafico}/`.
+  3. Ampliar el catálogo de 6 a **13 obras** (3 de 3D, 2 de Producto, 8 de Gráfico).
+- **Calidad de assets:** los recortes derivan de capturas de 800×450 px, por lo que son válidos para desarrollar y maquetar, pero **no son aptos como entrega final**. Antes de publicar (Fase 6) deben sustituirse por los archivos originales en alta resolución —idealmente con los mismos nombres de archivo para no tocar los imports de `portfolioData.ts`.
+- **Datos por confirmar (`TODO(confirmar)` en `src/data/portfolioData.ts`):**
+  - Ortografía exacta de las colaboradoras: «Clara Rodrigo Penis» (3D) y «Laura Dalmau» (cartel de danza).
+  - Año y software de cada obra (solo BMO tiene `software: ['SolidWorks']` confirmado; el año queda vacío).
+  - LinkedIn, Behance y URL canónica de Instagram.
+  - CV en PDF: `cvPdfUrl` permanece en `null` hasta que exista `public/cv-miguel-bermudez.pdf`.
+  - Datos SEO pendientes: `og:url` y `og:image` (1200×630).
+- **Iconos de software:** SVGs monocromáticos provisionales (monograma enmarcado, `viewBox="0 0 48 48"`, `currentColor`) en `src/assets/logos/`; sustituibles por los logotipos oficiales sin cambiar el tipo `SoftwareItem`.
+- **Siguiente hito:** Fase 2 — `CurvedArrow`, `ReadingProgress`, `useActiveTheme`, `Navbar`, `IndexOverlay` y `ChapterDivider`.
+
+### 29/12/2026 — Fase 2 completada (rama `ai-changes`)
+
+- **Primitivas UI:** `CurvedArrow` (trazo reconstruido desde la lámina original, animación `nudge`/`draw` heredable por variantes de Framer Motion y respeto por `prefers-reduced-motion`) y `ReadingProgress` (2px, `useScroll` + `useSpring`, color invertido según tema).
+- **Hook `useActiveTheme`:** `IntersectionObserver` con banda de sondeo de 1px bajo el header (`probeOffset = 72`). Resuelve el tema por geometría real y elige la sección `data-theme` más profunda, lo que permite bandas negras (`ChapterDivider`) dentro de secciones claras sin falsos positivos.
+- **Navegación:** `Navbar` fijo con inversión `light`/`dark`, enlaces en `lg+` y versión móvil reducida a marca + `Índice`. Mientras `cvPdfUrl` sea `null`, «CV PDF» imprime/guarda el CV con `window.print()`.
+- **`IndexOverlay`:** overlay negro a pantalla completa con `AnimatePresence`, índice derivado de `portfolioData`, foco inicial en el cierre, trampa de `Tab`, cierre con `ESC` o clic en zonas vacías, bloqueo de scroll y retorno de foco al disparador. Se añadió la utilidad `.scrollbar-editorial` para scrollbars oscuros discretos.
+- **`ChapterDivider`:** banda negra con `data-theme="dark"`, número `tabular-nums` en gris `#A3A3A3`, título a `clamp()`, subtítulo, contador dinámico (`formatPieceCount`) y flecha animada al hover.
+- **Microcopy:** nuevo tipo `UiLabels` en `src/types/portfolio.ts` y bloque `siteConfig.ui` en `portfolioData.ts` (sin textos de interfaz incrustados en componentes).
+- **Shell temporal de `App.tsx`:** integra `MotionConfig reducedMotion="user"`, skip link, `ReadingProgress`, `Navbar`, `IndexOverlay`, secciones mínimas con datos reales y los tres `ChapterDivider`. Las secciones narrativas definitivas llegan en la Fase 3 y el catálogo en la Fase 4.
+- **Validación manual (CDP/Chromium):** viewports 375×812, 768×1024, 1280×720 y 1920×1080 sin scroll horizontal; overlay y navegación por anclas comprobados en móvil y escritorio (el ancla aterriza a 64px, bajo el header). Se detectó y corrigió un desbordamiento del email en la sección temporal de contacto.
+- **Siguiente hito:** Fase 3 — `Hero`, `About`, `Resume` + `SoftwareGrid` y `EditorialIndex`.
+
+### 30/12/2026 — Fase 3 completada (rama `ai-changes`)
+
+- **Modelo y datos:** `Discipline.previewAspect`, `ResumeData.headings` (`ResumeHeadings`), nuevas etiquetas en `UiLabels` (`downloadCv`, `printCvLabel`, `softwareFilterLabel`) y selector `getNavLabel(href)` para que las secciones tomen sus rótulos de `siteConfig.navItems` sin duplicar textos.
+- **`Hero`:** titular `Portafolio` ajustado al ancho útil con la utilidad `.hero-display` (`container-type: inline-size` + `cqw`, divisor 4.75 calibrado con la anchura real de Archivo 900 y tracking `-0.055em`). Se descartó `vw` como unidad porque incluye el scrollbar clásico y provocaba recorte/desborde. Entrada con `y: 140%` → `0` dentro de una máscara con holgura vertical y parallax de 72px (`useScroll` + `useTransform`).
+- **`About`:** retícula asimétrica de 12 columnas con retrato enmarcado a 5px (`--portrait-frame-width`), narrativa íntegra a `max-w-[62ch]` y ficha de 4 datos clave con líneas de 1px. Ajuste tras revisión en tablet: el retrato pasa a `col-span-4` en `md` y la ficha se apila hasta `lg`.
+- **`Resume` + `SoftwareGrid`:** ficha técnica a dos columnas desde `lg` (apilada en móvil/tablet) con Educación, Experiencia laboral y Software a la izquierda; Idiomas, Cursos agrupados por entidad y Habilidades a la derecha. Filtros `Todos / CAD & 3D / Gráfico` con `aria-pressed`, indicador deslizante `layoutId` y `AnimatePresence mode="popLayout"`; botón dual de descarga (condicional a `cvPdfUrl`) e impresión.
+- **`EditorialIndex`:** titular «Índice» arriba-izquierda y lista numerada abajo-derecha; preview flotante `fixed` con `useMotionValue` (sin springs para evitar vuelos de entrada), anclada a la izquierda de la lista, visible solo con `(hover: hover) and (pointer: fine)` y `lg+`, y sin cambios en `scrollHeight`.
+- **Integración:** `App.tsx` sustituye las secciones provisionales por `Hero`, `About`, `Resume` y `EditorialIndex`. Las secciones narrativas llevan `scroll-mt-16` para que las anclas aterricen justo bajo el header (64px).
+- **Validación (CDP/Chromium headless):**
+  - Sin scroll horizontal ni elementos desbordados en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px, recorriendo la página completa.
+  - Enlaces del navbar (`Sobre mí`, `CV`, `Proyectos`) aterrizan a 64px; `Contacto` llega al final de página.
+  - Overlay → `03 Diseño Gráfico`: cierra, restaura scroll, banda a 64px y header invertido a `dark`; al volver arriba recupera `light`.
+  - Filtros de software: 8 / 5 / 3 elementos con `aria-pressed` correcto; iconos SVG cargados.
+  - `@media print`: navbar, barra de progreso, overlay y acciones del CV ocultos; contenido del CV visible.
+  - Consola sin errores ni advertencias.
+- **Siguiente hito:** Fase 4 — catálogo de obras (`Works3D`, `ProductShowcase`, `GraphicGallery`), barra de filtrado de disciplinas y `ProjectModal`.
