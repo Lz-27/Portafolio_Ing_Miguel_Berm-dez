@@ -87,7 +87,7 @@ export function EditorialIndex() {
       id="indice"
       data-theme="light"
       aria-labelledby="index-title"
-      className="relative border-t border-subtle-light bg-canvas px-5 pb-20 pt-20 text-ink md:px-10 md:pb-28 md:pt-28"
+      className="relative scroll-mt-16 border-t border-subtle-light bg-canvas px-5 pb-20 pt-20 text-ink md:px-10 md:pb-28 md:pt-28"
     >
       <div className="flex min-h-[68vh] flex-col justify-between gap-16 md:min-h-[74vh] md:gap-24">
         <div>

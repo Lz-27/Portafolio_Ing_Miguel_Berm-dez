@@ -17,7 +17,7 @@ export function About() {
       id="hola"
       data-theme="light"
       aria-labelledby="about-title"
-      className="border-t border-subtle-light bg-canvas px-5 py-20 text-ink md:px-10 md:py-28"
+      className="scroll-mt-16 border-t border-subtle-light bg-canvas px-5 py-20 text-ink md:px-10 md:py-28"
     >
       <div className="grid gap-y-12 md:grid-cols-12 md:gap-x-10">
         <motion.figure

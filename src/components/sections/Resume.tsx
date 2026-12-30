@@ -46,7 +46,7 @@ export function Resume() {
       id="cv"
       data-theme="light"
       aria-labelledby="resume-title"
-      className="border-t border-subtle-light bg-canvas px-5 py-20 text-ink md:px-10 md:py-28"
+      className="scroll-mt-16 border-t border-subtle-light bg-canvas px-5 py-20 text-ink md:px-10 md:py-28"
     >
       <motion.header
         initial={{ opacity: 0, y: 24 }}
