@@ -199,24 +199,28 @@ Portafolio-Ing-Migue-_Bermúdez/
 ---
 
 ### Fase 3 — Secciones Narrativas Principales (Portada, Perfil, CV, Índice)
-- [ ] `src/components/sections/Hero.tsx`:
+- [x] `src/components/sections/Hero.tsx`:
   - Altura `min-h-[90vh]` / `100svh` bien equilibrada.
   - Display gigante `Portafolio` a ancho de pantalla (`clamp()` calibrado en 320px–1920px sin scrollbar horizontal).
   - Sub-etiqueta izquierda (`Miguel José Bermúdez Vendoiro`) y derecha (`Ingeniero en Diseño Industrial y Desarrollo del Producto`) con `font-weight: 300`.
   - Entrada tipo imprenta sutil (`opacity` + `clipPath`/`y` contenido, sin rebote) y parallax tipográfico muy leve con `useScroll` + `useTransform`.
-- [ ] `src/components/sections/About.tsx` (`Hola!`):
+  - → `min-h-svh`, entrada contenida desde debajo de la línea base (`y: 140%` → `0` + `opacity`) y parallax de 72px sobre el titular. La escala usa la utilidad `.hero-display` con `cqw` (`clamp(2.5rem, calc(100cqw / 4.75), 30rem)`) y `container-type: inline-size`: ocupa exactamente el ancho útil, excluye el scrollbar clásico y se verificó de 320px a 1920px sin desbordes.
+- [x] `src/components/sections/About.tsx` (`Hola!`):
   - Layout asimétrico en retícula de 12 columnas.
   - Retrato vertical con **borde negro sólido recto (`4px–6px`)** sobre `#FFFFFF`, `0px` de radio.
   - Narrativa íntegra (5 párrafos) con ancho de lectura óptimo (`max-w-[62ch]`) y ficha inferior/lateral con datos clave (Ubicación Sevilla/Cádiz, Estado TFG, Prácticas DIACO 2026) separados por líneas `1px`.
-- [ ] `src/components/sections/Resume.tsx` (`CV`) + `src/components/ui/SoftwareGrid.tsx`:
+  - → Retrato `md:col-span-4 lg:col-span-5` con marco de `var(--portrait-frame-width)` (5px) y pie de foto; narrativa y ficha `dl` de 4 filas a la derecha (`md:col-span-7 md:col-start-6 lg:col-span-6 lg:col-start-7`). La ficha pasa a dos columnas solo desde `lg` para evitar columnas estrechas en tablet.
+- [x] `src/components/sections/Resume.tsx` (`CV`) + `src/components/ui/SoftwareGrid.tsx`:
   - Dos columnas limpias sobre `#FFFFFF` con líneas horizontales `1px` estilo ficha técnica industrial.
   - Bloque **Software** con filtros suaves (`Todos` / `CAD & 3D` / `Gráfico`) usando `layout` / `AnimatePresence` discreto y retícula monocromática de los 8 SVGs.
   - Botón dual: **Descargar CV PDF** (cuando `cvPdfUrl` exista) y/o **Imprimir CV** (`window.print()` con hoja de estilos limpia).
-- [ ] `src/components/sections/EditorialIndex.tsx` (`Índice`):
+  - → Dos columnas desde `lg` (apiladas en móvil/tablet); títulos de bloque en `resume.headings` y microcopy en `siteConfig.ui`. `SoftwareGrid` recibe datos por props, usa `aria-pressed`, fondo activo deslizante con `layoutId` y `AnimatePresence mode="popLayout"`. Acciones con `data-print-hide`.
+- [x] `src/components/sections/EditorialIndex.tsx` (`Índice`):
   - Composición fiel al original: gran espacio negativo arriba-izquierda y lista numerada abajo-derecha (`01`, `02`, `03`).
   - Smooth scroll a cada capítulo y **preview flotante discreta** de la disciplina al pasar el cursor (solo escritorio `hover: hover`, sin degradar móvil ni generar layout shift).
+  - → Lista a la derecha (`md:w-[62%] lg:w-[48%]`) con líneas negras de 1px; preview `fixed` anclada a la izquierda de la lista que acompaña al cursor en vertical, visible solo con `(hover: hover) and (pointer: fine)` y `lg+`, con `aria-hidden` y sin alterar `scrollHeight`.
 
-**Criterio de salida:** Fidelidad compositiva con las láminas originales, responsive sólido desde `375px` hasta `1920px` y cero desbordes horizontales.
+**Criterio de salida:** Fidelidad compositiva con las láminas originales, responsive sólido desde `375px` hasta `1920px` y cero desbordes horizontales. → Verificado en Chromium headless (320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px): sin scroll horizontal ni elementos desbordados; anclas del navbar a 64px; overlay → capítulo con header invertido; filtros de software (8 / 5 / 3 piezas); preview del índice sin layout shift; `@media print` oculta navbar y acciones del CV.
 
 ---
 
@@ -340,3 +344,20 @@ Portafolio-Ing-Migue-_Bermúdez/
 - **Shell temporal de `App.tsx`:** integra `MotionConfig reducedMotion="user"`, skip link, `ReadingProgress`, `Navbar`, `IndexOverlay`, secciones mínimas con datos reales y los tres `ChapterDivider`. Las secciones narrativas definitivas llegan en la Fase 3 y el catálogo en la Fase 4.
 - **Validación manual (CDP/Chromium):** viewports 375×812, 768×1024, 1280×720 y 1920×1080 sin scroll horizontal; overlay y navegación por anclas comprobados en móvil y escritorio (el ancla aterriza a 64px, bajo el header). Se detectó y corrigió un desbordamiento del email en la sección temporal de contacto.
 - **Siguiente hito:** Fase 3 — `Hero`, `About`, `Resume` + `SoftwareGrid` y `EditorialIndex`.
+
+### 30/12/2026 — Fase 3 completada (rama `ai-changes`)
+
+- **Modelo y datos:** `Discipline.previewAspect`, `ResumeData.headings` (`ResumeHeadings`), nuevas etiquetas en `UiLabels` (`downloadCv`, `printCvLabel`, `softwareFilterLabel`) y selector `getNavLabel(href)` para que las secciones tomen sus rótulos de `siteConfig.navItems` sin duplicar textos.
+- **`Hero`:** titular `Portafolio` ajustado al ancho útil con la utilidad `.hero-display` (`container-type: inline-size` + `cqw`, divisor 4.75 calibrado con la anchura real de Archivo 900 y tracking `-0.055em`). Se descartó `vw` como unidad porque incluye el scrollbar clásico y provocaba recorte/desborde. Entrada con `y: 140%` → `0` dentro de una máscara con holgura vertical y parallax de 72px (`useScroll` + `useTransform`).
+- **`About`:** retícula asimétrica de 12 columnas con retrato enmarcado a 5px (`--portrait-frame-width`), narrativa íntegra a `max-w-[62ch]` y ficha de 4 datos clave con líneas de 1px. Ajuste tras revisión en tablet: el retrato pasa a `col-span-4` en `md` y la ficha se apila hasta `lg`.
+- **`Resume` + `SoftwareGrid`:** ficha técnica a dos columnas desde `lg` (apilada en móvil/tablet) con Educación, Experiencia laboral y Software a la izquierda; Idiomas, Cursos agrupados por entidad y Habilidades a la derecha. Filtros `Todos / CAD & 3D / Gráfico` con `aria-pressed`, indicador deslizante `layoutId` y `AnimatePresence mode="popLayout"`; botón dual de descarga (condicional a `cvPdfUrl`) e impresión.
+- **`EditorialIndex`:** titular «Índice» arriba-izquierda y lista numerada abajo-derecha; preview flotante `fixed` con `useMotionValue` (sin springs para evitar vuelos de entrada), anclada a la izquierda de la lista, visible solo con `(hover: hover) and (pointer: fine)` y `lg+`, y sin cambios en `scrollHeight`.
+- **Integración:** `App.tsx` sustituye las secciones provisionales por `Hero`, `About`, `Resume` y `EditorialIndex`. Las secciones narrativas llevan `scroll-mt-16` para que las anclas aterricen justo bajo el header (64px).
+- **Validación (CDP/Chromium headless):**
+  - Sin scroll horizontal ni elementos desbordados en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px, recorriendo la página completa.
+  - Enlaces del navbar (`Sobre mí`, `CV`, `Proyectos`) aterrizan a 64px; `Contacto` llega al final de página.
+  - Overlay → `03 Diseño Gráfico`: cierra, restaura scroll, banda a 64px y header invertido a `dark`; al volver arriba recupera `light`.
+  - Filtros de software: 8 / 5 / 3 elementos con `aria-pressed` correcto; iconos SVG cargados.
+  - `@media print`: navbar, barra de progreso, overlay y acciones del CV ocultos; contenido del CV visible.
+  - Consola sin errores ni advertencias.
+- **Siguiente hito:** Fase 4 — catálogo de obras (`Works3D`, `ProductShowcase`, `GraphicGallery`), barra de filtrado de disciplinas y `ProjectModal`.
