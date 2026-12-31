@@ -41,6 +41,7 @@ src/
     layout/
       Navbar.tsx               # Header fijo con inversión claro/oscuro
       IndexOverlay.tsx         # Índice fullscreen accesible por teclado
+      Footer.tsx               # Cierre negro «¿Hablamos?» con copia de email y toast
     sections/
       Hero.tsx                 # Portada «Portafolio» a ancho completo con parallax leve
       About.tsx                # «Hola!»: retrato enmarcado, narrativa y ficha clave
@@ -63,7 +64,7 @@ src/
     useActiveTheme.ts          # Tema light/dark según la sección bajo el header
   types/
     portfolio.ts               # Interfaces estrictas del modelo de datos
-  App.tsx                      # Shell editorial (secciones narrativas + catálogo y visor; contacto provisional hasta Fase 5)
+  App.tsx                      # Shell editorial (navegación, secciones narrativas, catálogo con visor y footer)
   index.css                    # Tailwind, tokens, base, print y reduced-motion
   main.tsx
   vite-env.d.ts
@@ -80,12 +81,20 @@ Todo el contenido editorial está en `src/data/portfolioData.ts`:
 - `disciplines`: las tres disciplinas (`01`, `02`, `03`) con su ancla, etiqueta corta de filtro (`filterLabel`), imagen y proporción de vista previa (`previewAspect`).
 - `projects`: catálogo de obras. Para añadir una obra basta con incorporar un objeto al array; los contadores se calculan con `getDisciplineProjectCount` / `formatPieceCount`. Cada obra declara su `gallery` (con `aspectRatio` y `kind`), sus `futureSlots` opcionales y su `disciplineId`; el visor omite los campos vacíos y nunca muestra `reviewNote`.
 - `productShowcase`: textos del showcase de producto (`featuredProjectId`, titulares de la galería de proceso, ranuras futuras y próximos proyectos). Las ranuras se ocultan solas si `futureSlots` está vacío.
+- `footerContent`: textos del cierre de contacto (eyebrow, «¿Hablamos?», descripción, rótulos y crédito). El email, teléfono, ubicación y redes salen de `siteConfig.contact`; los enlaces nulos se omiten.
 
 ## Catálogo de obras
 
 - **Filtros:** barra `DisciplineFilter` anclada bajo el header (`#catalogo`) que aísla una disciplina o restaura `Todas`; sincroniza el hash y aterriza en el capítulo a 112px. `IndexOverlay` y `hashchange` restauran el catálogo completo si el destino estaba filtrado.
 - **Visor:** cualquier tarjeta, miniatura o CTA abre `ProjectModal` con la galería completa (flechas, miniaturas y teclado en bucle, `ESC`/backdrop para cerrar y zoom limpio). Accesible por teclado con trampa de foco y retorno al disparador.
 - **Sin recortes:** las obras 3D y de producto usan la proporción nativa de su portada; los carteles viven en marcos `aspect-[3/4]` con `object-contain` (`WorkCard frame="poster"`).
+
+## Contacto (footer)
+
+- **Cierre:** `Footer` ocupa `#contacto` con fondo negro y `data-theme="dark"` (invierte el header y la barra de progreso), titular monumental «¿Hablamos?», email `mailto:` y botón «Copiar email».
+- **Copia fiable:** usa `navigator.clipboard.writeText` y, si no está disponible o falla, un `<textarea>` temporal con `document.execCommand('copy')`; siempre devuelve el foco al botón.
+- **Toast:** notificación monocromática propia en una región `role="status"` `aria-live="polite"` que se autoculta a los 3,2 s y respeta `prefers-reduced-motion`.
+- **Redes y ficha:** ubicación, teléfono (`tel:`) y redes externas con `rel="noopener noreferrer"`; LinkedIn y Behance se ocultan mientras sean `null`. El footer se oculta al imprimir.
 
 ## Assets
 
@@ -100,6 +109,11 @@ Los 8 iconos de `src/assets/logos/` son SVGs monocromáticos provisionales (`vie
 Los puntos abiertos están marcados con `TODO(confirmar)` en `src/data/portfolioData.ts` y detallados en el registro de ejecución del plan:
 
 - Ortografía de colaboradoras («Clara Rodrigo Penis», «Laura Dalmau»).
-- Año y software de cada obra; LinkedIn y Behance.
+- Año y software de cada obra; LinkedIn y Behance (si se añaden, aparecerán solos en el footer).
 - CV en PDF (`public/cv-miguel-bermudez.pdf` → `cvPdfUrl`).
 - Assets finales en alta resolución y metadatos `og:url` / `og:image`.
+
+## Estado
+
+- **Fases 0–5 completadas** en la rama `ai-changes` (pendiente de revisión y fusión en `main`).
+- **Fase 6 pendiente:** pulido visual, rendimiento multimedia, auditoría de accesibilidad, print, assets finales y despliegue.
