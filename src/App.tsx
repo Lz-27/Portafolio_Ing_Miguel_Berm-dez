@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig } from 'framer-motion'
+import { Footer } from './components/layout/Footer'
 import { IndexOverlay } from './components/layout/IndexOverlay'
 import { Navbar } from './components/layout/Navbar'
 import { About } from './components/sections/About'
@@ -17,7 +18,6 @@ import {
   formatPieceCount,
   getDisciplineById,
   getDisciplineProjectCount,
-  getNavLabel,
   projects,
   siteConfig,
 } from './data/portfolioData'
@@ -45,12 +45,10 @@ function scrollToAnchor(anchorId: string) {
 
 /**
  * Shell editorial del portafolio. Integra la navegación adaptativa (Navbar,
- * IndexOverlay y ReadingProgress), las secciones narrativas de la Fase 3
- * (Hero, About, Resume y EditorialIndex) y el catálogo de obras de la Fase 4:
- * barra de filtrado rápido de disciplinas, capítulos 01 / 02 / 03 y el visor
- * de caso de estudio (`ProjectModal`).
- *
- * El bloque de contacto sigue siendo provisional hasta la Fase 5 (Footer).
+ * IndexOverlay y ReadingProgress), las secciones narrativas (Hero, About,
+ * Resume y EditorialIndex), el catálogo de obras (barra de filtrado rápido de
+ * disciplinas, capítulos 01 / 02 / 03 y el visor de caso de estudio) y el
+ * footer negro de contacto como cierre del documento.
  */
 export default function App() {
   const [indexOpen, setIndexOpen] = useState(false)
@@ -194,34 +192,9 @@ export default function App() {
 
           {visibleDisciplines.map((discipline) => renderChapter(discipline))}
         </div>
-
-        {/* Contacto temporal — se sustituye por Footer en Fase 5 */}
-        <section
-          id="contacto"
-          data-theme="light"
-          className="scroll-mt-16 border-t border-subtle-light px-5 py-20 md:px-10 md:py-28"
-        >
-          <p className="font-numeric text-xs uppercase tracking-[0.2em] text-muted-light">
-            {getNavLabel('#contacto')}
-          </p>
-          <h2 className="mt-4 font-display text-[clamp(3rem,7vw,6rem)] font-black leading-[0.85] tracking-heading">
-            {getNavLabel('#contacto')}
-          </h2>
-          <p className="mt-6 text-base font-light text-muted-light">
-            {siteConfig.contact.location} · {siteConfig.contact.phone}
-          </p>
-          {siteConfig.contact.email ? (
-            <p className="mt-2 text-base font-light">
-              <a
-                href={`mailto:${siteConfig.contact.email}`}
-                className="underline decoration-1 underline-offset-4 transition-colors hover:text-muted-light"
-              >
-                {siteConfig.contact.email}
-              </a>
-            </p>
-          ) : null}
-        </section>
       </main>
+
+      <Footer />
 
       <AnimatePresence>
         {activeProject && selectedProject ? (
