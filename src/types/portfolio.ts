@@ -52,6 +52,28 @@ export interface UiLabels {
   /** Etiqueta accesible del grupo de filtros de software. */
   softwareFilterLabel: string
   brandHome: string
+  /** Etiqueta accesible del grupo de filtros de disciplinas. */
+  disciplineFilterLabel: string
+  /** Opción «Todas» de la barra de filtros de disciplinas. */
+  disciplineFilterAll: string
+  /** Disparador visible de inspección de una obra. */
+  inspectWork: string
+  /** Etiqueta accesible del botón de cierre del caso de estudio. */
+  closeProject: string
+  previousImage: string
+  nextImage: string
+  zoomIn: string
+  zoomOut: string
+  /** Rótulos de la ficha técnica de una obra. */
+  projectDiscipline: string
+  projectCollaboration: string
+  projectYear: string
+  projectSoftware: string
+  projectRole: string
+  /** Etiqueta accesible de la tira de miniaturas del caso de estudio. */
+  galleryLabel: string
+  /** Estado visible de una ranura reservada para material futuro. */
+  futureSlotStatus: string
 }
 
 export interface SiteConfig {
@@ -84,10 +106,15 @@ export interface SiteConfig {
 
 export type DisciplineId = '3d' | 'product' | 'graphic'
 
+/** Valor de la barra de filtrado rápido: una disciplina o el catálogo completo. */
+export type DisciplineFilterValue = DisciplineId | 'all'
+
 export interface Discipline {
   id: DisciplineId
   /** Número editorial: '01' | '02' | '03'. */
   number: string
+  /** Etiqueta corta para filtros y chips: '3D' | 'Producto' | 'Gráfico'. */
+  filterLabel: string
   title: string
   subtitle: string
   description: string
@@ -256,4 +283,21 @@ export interface Project {
    * Sirve para dejar constancia de datos pendientes de confirmar con el autor.
    */
   reviewNote?: string
+}
+
+/**
+ * Textos editoriales del showcase de producto (BMO como pieza protagonista).
+ * El proyecto protagonista se referencia por `id` para no duplicar contenido.
+ */
+export interface ProductShowcaseContent {
+  /** `id` del proyecto que abre el capítulo de producto. */
+  featuredProjectId: string
+  eyebrow: string
+  processTitle: string
+  processDescription: string
+  futureSlotsTitle: string
+  futureSlotsDescription: string
+  moreProjectsEyebrow: string
+  moreProjectsTitle: string
+  moreProjectsDescription: string
 }
