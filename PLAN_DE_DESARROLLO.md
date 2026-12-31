@@ -255,14 +255,15 @@ Portafolio-Ing-Migue-_Bermúdez/
 ---
 
 ### Fase 5 — Footer / Contacto Directo
-- [ ] `src/components/layout/Footer.tsx`:
+- [x] `src/components/layout/Footer.tsx`:
   - Bloque negro `#000000` de cierre a gran escala (min-height generoso).
   - Titular monumental `¿Hablamos?` o `Contacto` + `CurvedArrow` animada.
   - Email configurable con **copia en un clic** + notificación *toast* minimalista monocromática (sin librerías externas).
   - Enlaces externos configurables (`LinkedIn`, `Behance`, `Instagram`) con `rel="noopener noreferrer"`; si un enlace no está definido aún, se oculta limpiamente o se gestiona desde `SiteConfig`.
   - Ubicación (`Sevilla / Cádiz, España`) y crédito `© 2026 Miguel José Bermúdez Vendoiro`.
+  - → `<footer id="contacto" data-theme="dark" data-print-hide aria-labelledby="contacto-title">` con `min-h-[82svh]` (`md:min-h-[86svh]`), cabecera «Contacto» + `CurvedArrow`, `h2` monumental «¿Hablamos?» (`clamp(2.75rem,13.5vw,13rem)`) y descripción. Retícula 12 columnas: email grande (`mailto:`) + botón «Copiar email» a la izquierda; ficha `dl` (Ubicación, Teléfono `tel:`) y lista de redes a la derecha. Pie con crédito y enlace «Volver arriba» (`#inicio`). Redes derivadas de `siteConfig.contact` (`LinkedIn`/`Behance` nulos se omiten; solo Instagram visible) con `target="_blank"` + `rel="noopener noreferrer"` y aviso `sr-only` de pestaña nueva. Copia con `navigator.clipboard.writeText` y fallback `<textarea>` + `document.execCommand('copy')` (devuelve el foco al botón); toast propio con `AnimatePresence` en región `role="status"` `aria-live="polite"` siempre montada, autocultado a los 3,2 s, reiniciable con clics repetidos y respetuoso con `prefers-reduced-motion`. Textos y etiquetas en `footerContent` + `siteConfig.ui` (commits `9437705`, `165efcd`); `App.tsx` sustituye el bloque provisional por `<Footer />` (`55a9fd7`).
 
-**Criterio de salida:** Interacción de copia de email fiable (con fallback en entornos sin `navigator.clipboard`) y contraste AAA.
+**Criterio de salida:** Interacción de copia de email fiable (con fallback en entornos sin `navigator.clipboard`) y contraste AAA. → Verificado en Chromium headless: copia principal (Clipboard API), fallback sin `navigator.clipboard`, rechazo de `writeText`, fallo de `execCommand` y lectura real del portapapeles; toast anunciado y autocultado; contraste mínimo 8,33:1 en los 15 textos visibles del footer; sin scroll horizontal en 320–1920px; CLS = 0; consola sin errores.
 
 ---
 
@@ -384,3 +385,20 @@ Portafolio-Ing-Migue-_Bermúdez/
   - CLS = 0 en carga + scroll, tras clic real en filtro y tras abrir/cerrar el modal con clic real; consola sin errores ni advertencias.
   - `@media print`: barra de filtros oculta y 3 capítulos visibles.
 - **Siguiente hito:** Fase 5 — `Footer` negro de cierre (`¿Hablamos?`), copia de email con toast, redes, ubicación y crédito.
+
+### 30/12/2026 — Fase 5 completada (rama `ai-changes`)
+
+- **Modelo y datos:** interfaz `FooterContent` y `footerContent` (eyebrow, titular «¿Hablamos?», descripción, rótulos de email/ubicación/teléfono/redes y crédito `© 2026 Miguel José Bermúdez Vendoiro`), más etiquetas de interfaz (`copyEmail`, `emailCopied`, `copyEmailError`, `socialNavLabel`, `backToTop`, `opensInNewTab`). El email, el teléfono, la ubicación y las redes se siguen leyendo de `siteConfig.contact`.
+- **`Footer`:** bloque negro `#000000` de cierre a pantalla casi completa (`min-h-[82svh]` / `md:min-h-[86svh]`) con `data-theme="dark"` (invierte Navbar y barra de progreso), `id="contacto"` y `aria-labelledby` al `h2` «¿Hablamos?». Titular monumental con `CurvedArrow` animada al hover; email `mailto:` con botón «Copiar email»; ficha `dl` con ubicación y teléfono (`tel:`); lista de redes desde `siteConfig.contact` (LinkedIn y Behance nulos se omiten; solo Instagram visible) con `target="_blank"`, `rel="noopener noreferrer"` y aviso para lectores de pantalla; pie con crédito y enlace «Volver arriba».
+- **Copia de email y toast:** `navigator.clipboard.writeText` como ruta principal y fallback con `<textarea>` temporal + `document.execCommand('copy')` que restaura el foco en el botón. Toast monocromático propio con `AnimatePresence` dentro de una región `role="status"` + `aria-live="polite"` + `aria-atomic="true"` siempre montada, con autocultado a los 3,2 s, reinicio en clics repetidos y respeto a `prefers-reduced-motion`.
+- **Integración:** `App.tsx` retira el bloque de contacto provisional y monta `<Footer />` tras `</main>`; el pie se oculta en impresión (`data-print-hide`).
+- **Validación (CDP/Chromium headless):**
+  - `pnpm run typecheck`, `pnpm run lint` y `pnpm run build` en verde.
+  - Sin scroll horizontal ni elementos desbordados en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px, recorriendo la página completa con el footer incluido.
+  - Contraste WCAG AAA: mínimo 8,33:1 en los 15 textos visibles del footer (objetivo ≥ 7:1 en texto normal).
+  - Navegación: el enlace «Contacto» del navbar y el del `IndexOverlay` aterrizan con el footer a 64px y el header invertido a `dark`; «Volver arriba» regresa a `#inicio` con el header en `light`; el enlace profundo `/#contacto` también aterriza a 64px en oscuro.
+  - Copia: ruta principal con Clipboard API (sin tocar `execCommand`), fallback sin `navigator.clipboard`, `writeText` rechazado → fallback, fallo total → toast de error, lectura real del portapapeles con el email; el toast se anuncia, desaparece a los 3,2 s, reinicia su temporizador con clics repetidos y el botón recupera «Copiar email».
+  - Semántica: `footer` fuera de `main`, un único `h1`, un único `#contacto`, `aria-labelledby` correcto, Instagram con `rel="noopener noreferrer"`.
+  - `@media print`: footer y toast ocultos, CV visible.
+  - CLS = 0 en carga + scroll y tras copiar con clic real; toast visible, centrado y dentro del viewport; consola sin errores ni advertencias.
+- **Siguiente hito:** Fase 6 — pulido visual, rendimiento multimedia, accesibilidad, print, assets en alta resolución, despliegue y resolución de los `TODO(confirmar)`.
