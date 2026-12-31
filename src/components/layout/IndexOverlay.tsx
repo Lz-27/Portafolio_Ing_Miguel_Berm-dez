@@ -7,6 +7,8 @@ import { CurvedArrow } from '../ui/CurvedArrow'
 export interface IndexOverlayProps {
   open: boolean
   onClose: () => void
+  /** Se invoca antes de cerrar y desplazar, para preparar el destino (p. ej. quitar filtros). */
+  onNavigate?: (href: `#${string}`) => void
 }
 
 interface OverlayLink {
@@ -40,7 +42,7 @@ function buildOverlayLinks(): OverlayLink[] {
  * `role="dialog"`, trampa de foco, cierre con `ESC`, clic en el fondo o botón
  * de cierre, bloqueo del scroll de fondo y retorno del foco al disparador.
  */
-export function IndexOverlay({ open, onClose }: IndexOverlayProps) {
+export function IndexOverlay({ open, onClose, onNavigate }: IndexOverlayProps) {
   const shouldReduceMotion = useReducedMotion()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -141,6 +143,7 @@ export function IndexOverlay({ open, onClose }: IndexOverlayProps) {
 
   /* Navega al ancla cuando el overlay ya se ha cerrado y el scroll está libre */
   const handleNavigate = (href: `#${string}`) => {
+    onNavigate?.(href)
     onClose()
 
     window.requestAnimationFrame(() => {

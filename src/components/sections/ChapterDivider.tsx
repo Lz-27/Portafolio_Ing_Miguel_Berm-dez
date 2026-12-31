@@ -33,7 +33,7 @@ export function ChapterDivider({
     <div
       id={id}
       data-theme="dark"
-      className="scroll-mt-16 border-y border-subtle-dark bg-ink text-canvas"
+      className="scroll-mt-28 border-y border-subtle-dark bg-ink text-canvas"
     >
       <motion.div
         initial="rest"

@@ -1,37 +1,158 @@
-import { useCallback, useState } from 'react'
-import { MotionConfig } from 'framer-motion'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { IndexOverlay } from './components/layout/IndexOverlay'
 import { Navbar } from './components/layout/Navbar'
 import { About } from './components/sections/About'
-import { ChapterDivider } from './components/sections/ChapterDivider'
 import { EditorialIndex } from './components/sections/EditorialIndex'
+import { GraphicGallery } from './components/sections/GraphicGallery'
 import { Hero } from './components/sections/Hero'
+import { ProductShowcase } from './components/sections/ProductShowcase'
 import { Resume } from './components/sections/Resume'
+import { Works3D } from './components/sections/Works3D'
+import { DisciplineFilter } from './components/ui/DisciplineFilter'
+import { ProjectModal } from './components/ui/ProjectModal'
 import { ReadingProgress } from './components/ui/ReadingProgress'
 import {
   disciplines,
   formatPieceCount,
+  getDisciplineById,
   getDisciplineProjectCount,
   getNavLabel,
-  getProjectsByDiscipline,
+  projects,
   siteConfig,
 } from './data/portfolioData'
 import { useActiveTheme } from './hooks/useActiveTheme'
+import type { Discipline, DisciplineFilterValue, Project } from './types/portfolio'
+
+/** Ancla de la barra de filtros; aterriza justo bajo el header. */
+const CATALOG_ANCHOR = 'catalogo'
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** Desplaza el scroll cuando React ya ha pintado el capítulo destino. */
+function scrollToAnchor(anchorId: string) {
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      document.getElementById(anchorId)?.scrollIntoView({
+        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        block: 'start',
+      })
+    })
+  })
+}
 
 /**
  * Shell editorial del portafolio. Integra la navegación adaptativa (Navbar,
- * IndexOverlay y ReadingProgress) con las secciones narrativas definitivas de
- * la Fase 3 (Hero, About, Resume y EditorialIndex).
+ * IndexOverlay y ReadingProgress), las secciones narrativas de la Fase 3
+ * (Hero, About, Resume y EditorialIndex) y el catálogo de obras de la Fase 4:
+ * barra de filtrado rápido de disciplinas, capítulos 01 / 02 / 03 y el visor
+ * de caso de estudio (`ProjectModal`).
  *
- * Los capítulos de obras y el bloque de contacto son todavía estructuras
- * provisionales: el catálogo real llega en la Fase 4 y el Footer en la Fase 5.
+ * El bloque de contacto sigue siendo provisional hasta la Fase 5 (Footer).
  */
 export default function App() {
   const [indexOpen, setIndexOpen] = useState(false)
+  const [activeDiscipline, setActiveDiscipline] = useState<DisciplineFilterValue>('all')
+  const [selectedProject, setSelectedProject] = useState<{
+    projectId: string
+    mediaIndex: number
+  } | null>(null)
+
+  const activeDisciplineRef = useRef<DisciplineFilterValue>('all')
   const theme = useActiveTheme()
+
+  useEffect(() => {
+    activeDisciplineRef.current = activeDiscipline
+  }, [activeDiscipline])
 
   const openIndex = useCallback(() => setIndexOpen(true), [])
   const closeIndex = useCallback(() => setIndexOpen(false), [])
+
+  /*
+   * Si un enlace (índice editorial, URL) apunta a un capítulo oculto por el
+   * filtro activo, se restaura el catálogo completo antes de desplazar.
+   */
+  useEffect(() => {
+    const syncFromHash = () => {
+      const anchorId = window.location.hash.replace(/^#/, '')
+      const discipline = disciplines.find((item) => item.anchorId === anchorId)
+      if (!discipline) {
+        return
+      }
+
+      const current = activeDisciplineRef.current
+      if (current === 'all' || current === discipline.id) {
+        return
+      }
+
+      setActiveDiscipline('all')
+      scrollToAnchor(anchorId)
+    }
+
+    window.addEventListener('hashchange', syncFromHash)
+    return () => window.removeEventListener('hashchange', syncFromHash)
+  }, [])
+
+  /*
+   * Cambio de filtro: aísla la disciplina (o restaura todo el catálogo),
+   * sincroniza el hash y aterriza en el capítulo o en la barra de filtros.
+   */
+  const handleFilterChange = useCallback((next: DisciplineFilterValue) => {
+    if (next === activeDisciplineRef.current) {
+      return
+    }
+
+    setActiveDiscipline(next)
+    const anchorId = next === 'all' ? CATALOG_ANCHOR : getDisciplineById(next).anchorId
+    window.history.replaceState(null, '', `#${anchorId}`)
+    scrollToAnchor(anchorId)
+  }, [])
+
+  /* El overlay se cierra antes de desplazar: si el capítulo estaba filtrado,
+   * se vuelve a mostrar todo el catálogo para que el ancla exista. */
+  const handleOverlayNavigate = useCallback((href: `#${string}`) => {
+    const discipline = disciplines.find((item) => `#${item.anchorId}` === href)
+    if (!discipline) {
+      return
+    }
+
+    setActiveDiscipline((current) =>
+      current === 'all' || current === discipline.id ? current : 'all',
+    )
+  }, [])
+
+  const openProject = useCallback((project: Project, mediaIndex = 0) => {
+    setSelectedProject({ projectId: project.id, mediaIndex })
+  }, [])
+
+  const closeProject = useCallback(() => setSelectedProject(null), [])
+
+  const activeProject = selectedProject
+    ? (projects.find((item) => item.id === selectedProject.projectId) ?? null)
+    : null
+
+  const visibleCount =
+    activeDiscipline === 'all' ? projects.length : getDisciplineProjectCount(activeDiscipline)
+
+  const visibleDisciplines =
+    activeDiscipline === 'all'
+      ? disciplines
+      : disciplines.filter((discipline) => discipline.id === activeDiscipline)
+
+  const renderChapter = (discipline: Discipline) => {
+    switch (discipline.id) {
+      case '3d':
+        return <Works3D key={discipline.id} onInspect={openProject} />
+      case 'product':
+        return <ProductShowcase key={discipline.id} onInspect={openProject} />
+      case 'graphic':
+        return <GraphicGallery key={discipline.id} onInspect={openProject} />
+      default:
+        return null
+    }
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -45,7 +166,11 @@ export default function App() {
 
       <ReadingProgress theme={theme} />
       <Navbar theme={theme} onOpenIndex={openIndex} indexOpen={indexOpen} />
-      <IndexOverlay open={indexOpen} onClose={closeIndex} />
+      <IndexOverlay
+        open={indexOpen}
+        onClose={closeIndex}
+        onNavigate={handleOverlayNavigate}
+      />
 
       <main id="contenido" className="scroll-mt-16 bg-canvas text-ink">
         <Hero />
@@ -56,40 +181,19 @@ export default function App() {
 
         <EditorialIndex />
 
-        {/* Capítulos: banda oscura + obras — el catálogo completo llega en Fase 4 */}
-        {disciplines.map((discipline) => (
-          <section
-            key={discipline.id}
-            aria-labelledby={`${discipline.anchorId}-title`}
-            data-theme="light"
-            className="bg-canvas"
-          >
-            <ChapterDivider
-              id={discipline.anchorId}
-              number={discipline.number}
-              title={discipline.title}
-              subtitle={discipline.subtitle}
-              countLabel={formatPieceCount(getDisciplineProjectCount(discipline.id))}
+        {/* Catálogo de obras: barra de filtros anclada bajo el header + capítulos */}
+        <div id={CATALOG_ANCHOR} className="scroll-mt-16 bg-canvas">
+          <div className="sticky top-16 z-30" data-print-hide>
+            <DisciplineFilter
+              disciplines={disciplines}
+              active={activeDiscipline}
+              countLabel={formatPieceCount(visibleCount)}
+              onChange={handleFilterChange}
             />
-            <div className="px-5 py-14 md:px-10 md:py-20">
-              <p className="max-w-[58ch] text-lg font-light md:text-xl">
-                {discipline.description}
-              </p>
-              <ul className="mt-10 grid gap-x-8 gap-y-6 border-t border-ink pt-8 sm:grid-cols-2 lg:grid-cols-3">
-                {getProjectsByDiscipline(discipline.id).map((project) => (
-                  <li key={project.id} className="border-t border-subtle-light pt-3">
-                    <h3 className="font-display text-xl font-bold tracking-heading">
-                      {project.title}
-                    </h3>
-                    {project.subtitle ? (
-                      <p className="mt-1 text-sm text-muted-light">{project.subtitle}</p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        ))}
+          </div>
+
+          {visibleDisciplines.map((discipline) => renderChapter(discipline))}
+        </div>
 
         {/* Contacto temporal — se sustituye por Footer en Fase 5 */}
         <section
@@ -118,6 +222,17 @@ export default function App() {
           ) : null}
         </section>
       </main>
+
+      <AnimatePresence>
+        {activeProject && selectedProject ? (
+          <ProjectModal
+            key="project-modal"
+            project={activeProject}
+            initialIndex={selectedProject.mediaIndex}
+            onClose={closeProject}
+          />
+        ) : null}
+      </AnimatePresence>
     </MotionConfig>
   )
 }
