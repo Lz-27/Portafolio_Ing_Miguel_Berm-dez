@@ -47,17 +47,23 @@ src/
       Resume.tsx               # CV a dos columnas con impresión/descarga
       EditorialIndex.tsx       # Índice 01 / 02 / 03 con preview flotante al hover
       ChapterDivider.tsx       # Banda negra 01 / 02 / 03 con contador y flecha
+      Works3D.tsx              # 01 — Modelado y Renderizado 3D (retícula asimétrica 7/4)
+      ProductShowcase.tsx      # 02 — Diseño de Producto (showcase BMO, proceso y ranuras futuras)
+      GraphicGallery.tsx       # 03 — Diseño Gráfico (retícula 1/2/3 de carteles sin recortes)
     ui/
       CurvedArrow.tsx          # Flecha curva de marca (animada con Framer Motion)
       ReadingProgress.tsx      # Barra de progreso de lectura de 2px
       SoftwareGrid.tsx         # Retícula filtrable de software (Todos / CAD & 3D / Gráfico)
+      DisciplineFilter.tsx     # Barra sticky de filtrado rápido (Todas / 01 3D / 02 Producto / 03 Gráfico)
+      WorkCard.tsx             # Tarjeta de obra reutilizable (marcos nativo y cartel 3/4)
+      ProjectModal.tsx         # Caso de estudio y lightbox con galería, teclado y zoom
   data/
     portfolioData.ts           # Única fuente de verdad (contenido, CV, obras, assets)
   hooks/
     useActiveTheme.ts          # Tema light/dark según la sección bajo el header
   types/
     portfolio.ts               # Interfaces estrictas del modelo de datos
-  App.tsx                      # Shell editorial (secciones narrativas Fase 3; capítulos y contacto provisionales)
+  App.tsx                      # Shell editorial (secciones narrativas + catálogo y visor; contacto provisional hasta Fase 5)
   index.css                    # Tailwind, tokens, base, print y reduced-motion
   main.tsx
   vite-env.d.ts
@@ -71,8 +77,15 @@ Todo el contenido editorial está en `src/data/portfolioData.ts`:
 - `siteConfig`: marca, titulación, contacto, SEO, navegación y microcopy de interfaz (`ui`). Los rótulos de sección se leen con `getNavLabel(href)`.
 - `aboutContent`: texto íntegro de «Hola!», retrato y datos clave.
 - `resume`: títulos editoriales (`headings`), educación, experiencia, softwares y filtros, idiomas, cursos y habilidades.
-- `disciplines`: las tres disciplinas (`01`, `02`, `03`) con su ancla, imagen y proporción de vista previa (`previewAspect`).
-- `projects`: catálogo de obras. Para añadir una obra basta con incorporar un objeto al array; los contadores se calculan con `getDisciplineProjectCount` / `formatPieceCount`.
+- `disciplines`: las tres disciplinas (`01`, `02`, `03`) con su ancla, etiqueta corta de filtro (`filterLabel`), imagen y proporción de vista previa (`previewAspect`).
+- `projects`: catálogo de obras. Para añadir una obra basta con incorporar un objeto al array; los contadores se calculan con `getDisciplineProjectCount` / `formatPieceCount`. Cada obra declara su `gallery` (con `aspectRatio` y `kind`), sus `futureSlots` opcionales y su `disciplineId`; el visor omite los campos vacíos y nunca muestra `reviewNote`.
+- `productShowcase`: textos del showcase de producto (`featuredProjectId`, titulares de la galería de proceso, ranuras futuras y próximos proyectos). Las ranuras se ocultan solas si `futureSlots` está vacío.
+
+## Catálogo de obras
+
+- **Filtros:** barra `DisciplineFilter` anclada bajo el header (`#catalogo`) que aísla una disciplina o restaura `Todas`; sincroniza el hash y aterriza en el capítulo a 112px. `IndexOverlay` y `hashchange` restauran el catálogo completo si el destino estaba filtrado.
+- **Visor:** cualquier tarjeta, miniatura o CTA abre `ProjectModal` con la galería completa (flechas, miniaturas y teclado en bucle, `ESC`/backdrop para cerrar y zoom limpio). Accesible por teclado con trampa de foco y retorno al disparador.
+- **Sin recortes:** las obras 3D y de producto usan la proporción nativa de su portada; los carteles viven en marcos `aspect-[3/4]` con `object-contain` (`WorkCard frame="poster"`).
 
 ## Assets
 
