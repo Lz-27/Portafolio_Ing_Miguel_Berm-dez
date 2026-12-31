@@ -153,6 +153,25 @@
   .scrollbar-editorial::-webkit-scrollbar-thumb {
     background: var(--text-muted-dark);
   }
+
+  /* Scrollbar discreto para superficies claras (modal de obra). */
+  .scrollbar-light {
+    scrollbar-width: thin;
+    scrollbar-color: var(--text-muted-light) var(--bg-light);
+  }
+
+  .scrollbar-light::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-light::-webkit-scrollbar-track {
+    background: var(--bg-light);
+  }
+
+  .scrollbar-light::-webkit-scrollbar-thumb {
+    background: var(--text-muted-light);
+  }
 }
 
 /* -------------------------------------------------------------------------- */
