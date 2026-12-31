@@ -74,6 +74,18 @@ export interface UiLabels {
   galleryLabel: string
   /** Estado visible de una ranura reservada para material futuro. */
   futureSlotStatus: string
+  /** Acción de copia del email de contacto en el footer. */
+  copyEmail: string
+  /** Confirmación (botón y toast) tras copiar el email. */
+  emailCopied: string
+  /** Aviso (toast) cuando el portapapeles no está disponible. */
+  copyEmailError: string
+  /** Etiqueta accesible del grupo de redes sociales del footer. */
+  socialNavLabel: string
+  /** Enlace de regreso al inicio desde el footer. */
+  backToTop: string
+  /** Aviso para lectores de pantalla en enlaces externos. */
+  opensInNewTab: string
 }
 
 export interface SiteConfig {
@@ -300,4 +312,24 @@ export interface ProductShowcaseContent {
   moreProjectsEyebrow: string
   moreProjectsTitle: string
   moreProjectsDescription: string
+}
+
+/**
+ * Textos editoriales del footer de contacto. El email, el teléfono, la
+ * ubicación y las redes se leen de `siteConfig.contact`; los enlaces nulos se
+ * omiten limpiamente.
+ */
+export interface FooterContent {
+  eyebrow: string
+  heading: string
+  description: string
+  /** Rótulo del bloque de email. */
+  emailLabel: string
+  /** Rótulos de la ficha de contacto. */
+  locationLabel: string
+  phoneLabel: string
+  /** Rótulo del grupo de enlaces externos. */
+  socialLabel: string
+  /** Línea de crédito y copyright: «© 2026 Miguel José Bermúdez Vendoiro». */
+  credit: string
 }

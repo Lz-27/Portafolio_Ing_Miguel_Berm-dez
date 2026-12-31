@@ -13,6 +13,7 @@ import type {
   AboutContent,
   Discipline,
   DisciplineId,
+  FooterContent,
   ProductShowcaseContent,
   Project,
   ResumeData,
@@ -130,6 +131,12 @@ export const siteConfig: SiteConfig = {
     projectRole: 'Rol',
     galleryLabel: 'Miniaturas de la obra',
     futureSlotStatus: 'En preparación',
+    copyEmail: 'Copiar email',
+    emailCopied: 'Email copiado',
+    copyEmailError: 'No se pudo copiar. Selecciona el email manualmente.',
+    socialNavLabel: 'Redes sociales',
+    backToTop: 'Volver arriba',
+    opensInNewTab: 'Se abre en una pestaña nueva',
   },
   navItems: [
     { label: 'Sobre mí', href: '#hola' },
@@ -382,6 +389,23 @@ export const productShowcase: ProductShowcaseContent = {
   moreProjectsTitle: 'Más proyectos de producto',
   moreProjectsDescription:
     'Otros desarrollos de producto y el espacio reservado para el Trabajo de Fin de Grado y futuras incorporaciones.',
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Footer — cierre de contacto                                                */
+/* -------------------------------------------------------------------------- */
+
+export const footerContent: FooterContent = {
+  eyebrow: 'Contacto',
+  heading: '¿Hablamos?',
+  description:
+    '¿Tienes un proyecto en mente, una colaboración o una oportunidad? Escríbeme y te respondo lo antes posible.',
+  emailLabel: 'Email',
+  locationLabel: 'Ubicación',
+  phoneLabel: 'Teléfono',
+  socialLabel: 'Redes',
+  // TODO(confirmar): actualizar el año del crédito cuando cambie el ejercicio.
+  credit: '© 2026 Miguel José Bermúdez Vendoiro',
 }
 
 /* -------------------------------------------------------------------------- */
