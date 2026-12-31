@@ -225,27 +225,32 @@ Portafolio-Ing-Migue-_Bermúdez/
 ---
 
 ### Fase 4 — Catálogo de Obras por Capítulo y Caso de Estudio / Lightbox
-- [ ] Barra de **filtrado rápido de disciplinas** (`Todas` / `01 3D` / `02 Producto` / `03 Gráfico`) discreta y monocromática antes o anclada a los capítulos, permitiendo saltar o aislar disciplinas sin perder el hilo editorial.
-- [ ] `src/components/sections/Works3D.tsx` (**01 — Modelado y Renderizado 3D**):
+- [x] Barra de **filtrado rápido de disciplinas** (`Todas` / `01 3D` / `02 Producto` / `03 Gráfico`) discreta y monocromática antes o anclada a los capítulos, permitiendo saltar o aislar disciplinas sin perder el hilo editorial.
+  - → `src/components/ui/DisciplineFilter.tsx` + integración en `App.tsx`: barra `h-12` (`data-print-hide`) anclada con `sticky top-16` dentro de `#catalogo` (ocupa la franja 64→112px bajo el header). Cada opción es un botón con `aria-pressed`, etiquetas completas desde `sm` y cortas en móvil (`Todas`, `3D`, `Producto`, `Gráfico`) conservando el `aria-label` completo (`01 3D`…); contador dinámico `formatPieceCount` (`aria-live="polite"`, oculto en `<sm`) y píldora negra deslizante con `layoutId`. Al aislar una disciplina se actualiza el hash (`history.replaceState`) y se aterriza en su capítulo a 112px (`ChapterDivider` con `scroll-mt-28`); `Todas` aterriza en `#catalogo` a 64px. `IndexOverlay` recibe `onNavigate` para restaurar el catálogo completo si el enlace apunta a una disciplina filtrada, y un listener de `hashchange` en `App` mantiene el filtro sincronizado con enlaces directos.
+- [x] `src/components/sections/Works3D.tsx` (**01 — Modelado y Renderizado 3D**):
   - Encabezado con `ChapterDivider` (`01 Modelado y Renderizado 3D`).
   - Grid asimétrico 12 columnas (ej. 5/7 o 40/60) destacando *Entorno arquitectónico* y *Composición de la imagen*.
   - Metadatos discretos al pie (`Título`, `Tipo / Colaboración`, línea `1px`, trigger de inspección).
-- [ ] `src/components/sections/ProductShowcase.tsx` (**02 — Diseño de Producto**):
+  - → Dos obras destacadas con `WorkCard`: *Composición de la imagen* (`md:col-span-7`, paisaje) y *Entorno arquitectónico* (`md:col-span-4 md:col-start-9 md:mt-24`, retrato desplazado). La obra secundaria (*Render y Animación de Producto*) se resuelve como fila editorial 4/8 con ficha (`dl`), descripción, CTA y galería completa clicable que abre el visor en la imagen pulsada.
+- [x] `src/components/sections/ProductShowcase.tsx` (**02 — Diseño de Producto**):
   - Encabezado con `ChapterDivider` (`02 Diseño de Producto`) — banda negra coherente con 01 y 03.
   - Showcase full-width de **BMO — Sacapuntas eléctrico** (colaboración: Pedro Romero López): logo pixelado multicolor + render de estudio sobre fondo blanco + ficha técnica lateral minimalista.
   - Ranuras preparadas y extensibles (ocultables automáticamente si aún están vacías o mostrables en modo ficha futura) para **bocetos**, **vistas técnicas / planos CAD**, **futuro visor 3D opcional** y **próximos proyectos / TFG**.
-- [ ] `src/components/sections/GraphicGallery.tsx` (**03 — Diseño Gráfico**):
+  - → Showcase 7/5 (logo + render principal a la izquierda; ficha `dl` con colaboración, rol, software y año, descripción, créditos y CTA negro a la derecha), derivado de `productShowcase` en `portfolioData.ts`. Galería de proceso («Del concepto al prototipo») en `columns-1 sm:columns-2 lg:columns-3` con `break-inside-avoid`; 3 ranuras futuras con borde discontinuo y estado «En preparación» que se ocultan solas si `futureSlots` está vacío; filas editoriales 5/7 para el resto de proyectos (HW 550).
+- [x] `src/components/sections/GraphicGallery.tsx` (**03 — Diseño Gráfico**):
   - Encabezado con `ChapterDivider` (`03 Diseño Gráfico`) y subtítulo *"Carteles de eventos y vídeos musicales"*.
   - Retícula limpia de 3 columnas (`1` en móvil, `2` en tablet, `3` en escritorio).
   - Contenedores `aspect-[3/4]` con `object-contain` para que **ningún cartel se recorte jamás** (*LA ZOWI*, *"SIN CARNÉ" — Bad Gyal*, *"Quiero Decirte" — Abraham Mateo y Ana Mena*), respetando íntegramente su color y tipografía original.
-- [ ] `src/components/ui/ProjectModal.tsx` (Caso de estudio + Lightbox de alta resolución):
+  - → `WorkCard frame="poster"` (`aspect-[3/4]`, `object-contain`, `p-3 md:p-4`) para las 8 piezas gráficas (7 carteles + Diseño de logotipos), con retícula `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`.
+- [x] `src/components/ui/ProjectModal.tsx` (Caso de estudio + Lightbox de alta resolución):
   - Vista modal editorial en blanco/negro (máximo protagonismo a la obra).
   - Información: título, disciplina, colaboración, año y software (los campos vacíos se omiten en producción para mantener limpieza visual; solo se indica pendiente en comentarios de `portfolioData.ts`).
   - Galería multi-imagen con controles `←` / `→` (clic y teclado), indicador `01 / N`, cierre por `ESC` y clic en backdrop.
   - Modo **zoom limpio** sobre renders y carteles para apreciar texturas, tipografía y créditos cinematográficos.
   - Gestión de accesibilidad: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, trampa de foco y bloqueo de scroll de fondo.
+  - → Hoja editorial a pantalla completa sobre marco negro: cabecera con disciplina, contador `01 / N` y Cerrar; escenario de imagen (8/12) + barra de caption, flechas, `Ampliar` y tira de miniaturas; ficha lateral (4/12) con título `h2#project-modal-title`, subtítulo, párrafos, `dl` (Disciplina, Colaboración, Año, Software, Rol — los vacíos se omiten; `reviewNote` nunca se renderiza) y créditos. Navegación en bucle con botones, miniaturas y teclado; zoom como capa `fixed` negra con contador, flechas y `Reducir`, dejando la hoja `inert` + `aria-hidden`. Foco inicial en Cerrar, trampa de `Tab`, `ESC` por capas (zoom → modal), cierre por backdrop, bloqueo de scroll en `html`/`body` y retorno de foco al disparador; animaciones solo de `opacity` para no romper los `fixed` internos. `WorkCard` compartido con patrón de botón extendido (`::after`) y anillo de foco en la tarjeta completa.
 
-**Criterio de salida:** Todas las obras se inspeccionan en alta resolución sin recortes ni saltos de layout (CLS = 0), y el añadir un 7.º proyecto (ej. TFG) solo exige añadir un objeto en `portfolioData.ts`.
+**Criterio de salida:** Todas las obras se inspeccionan en alta resolución sin recortes ni saltos de layout (CLS = 0), y el añadir un 7.º proyecto (ej. TFG) solo exige añadir un objeto en `portfolioData.ts`. → Verificado en Chromium headless: las 13 obras (26 disparadores) abren su caso de estudio con la galería completa (BMO 9, HW 550 4, Render y animación 3, resto 1–2); filtros `Todas` 13 / `01 3D` 3 / `02 Producto` 2 / `03 Gráfico` 8 piezas con anclas a 112px y barra sticky a 64px; sin scroll horizontal en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px; CLS = 0 en carga, scroll, clic real en filtro y apertura/cierre del modal; consola sin errores.
 
 ---
 
@@ -361,3 +366,21 @@ Portafolio-Ing-Migue-_Bermúdez/
   - `@media print`: navbar, barra de progreso, overlay y acciones del CV ocultos; contenido del CV visible.
   - Consola sin errores ni advertencias.
 - **Siguiente hito:** Fase 4 — catálogo de obras (`Works3D`, `ProductShowcase`, `GraphicGallery`), barra de filtrado de disciplinas y `ProjectModal`.
+
+### 30/12/2026 — Fase 4 completada (rama `ai-changes`)
+
+- **Modelo y datos:** `Discipline.filterLabel`, `DisciplineFilterValue`, `ProductShowcaseContent` / `productShowcase` (textos del showcase BMO, galería de proceso, ranuras futuras y próximos proyectos), selectores `getProjectById` y `formatImageCount`, y nuevas etiquetas de `UiLabels` (filtros, inspección, cierre, navegación de galería, zoom, metadatos y estado de ranuras futuras).
+- **`DisciplineFilter`:** barra monocromática de 48px con `aria-pressed`, píldora `layoutId`, etiquetas cortas en móvil con `aria-label` completo y contador `aria-live`; integrada en `App.tsx` como franja sticky bajo el header dentro de `#catalogo`.
+- **`WorkCard`:** tarjeta reutilizable con botón extendido (`::after`) para que toda la pieza sea accionable sin anidar encabezados en `<button>`, marcos `native` (proporción real de la portada) y `poster` (`aspect-[3/4]` + `object-contain`), pie con título, subtítulo, colaboración, línea de 1px, número de imágenes y trigger «Inspeccionar».
+- **Capítulos:** `Works3D` (retícula asimétrica 7/4 con fila secundaria 4/8 y galería clicable que abre el visor en la imagen pulsada), `ProductShowcase` (showcase BMO 7/5, galería de proceso en columnas, 3 ranuras futuras con borde discontinuo y filas editoriales para HW 550) y `GraphicGallery` (retícula 1/2/3 con 8 carteles en marco 3/4).
+- **`ProjectModal`:** visor editorial con galería multi-imagen, teclado (`←` / `→` / `ESC`), miniaturas, modo zoom con `inert` + `aria-hidden` en la hoja de fondo, trampa de foco, bloqueo de scroll, retorno de foco y omisión de campos vacíos (`reviewNote` excluido). Se añadió la utilidad `.scrollbar-light` en `index.css`.
+- **Navegación y anclas:** el filtro sincroniza el hash y aterriza a 112px (`ChapterDivider` pasa a `scroll-mt-28`); `IndexOverlay` incorpora `onNavigate` para restaurar el catálogo si el destino estaba filtrado; un listener de `hashchange` en `App` mantiene la coherencia con enlaces directos.
+- **Validación (CDP/Chromium headless):**
+  - `pnpm run typecheck`, `pnpm run lint` y `pnpm run build` en verde.
+  - Sin scroll horizontal ni elementos desbordados en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px, recorriendo la página completa.
+  - Filtros: `Todas` 13 piezas, `01 3D` 3, `02 Producto` 2, `03 Gráfico` 8; barra sticky a 64px; anclas de capítulo a 112px; overlay y `hashchange` restauran el catálogo cuando el destino estaba oculto; `prefers-reduced-motion` operativo; las 4 opciones caben sin scroll interno desde 320px.
+  - Modal: las 13 obras (26 disparadores) abren su caso de estudio; BMO 9 imágenes, HW 550 4, Render y animación 3; flechas, botones, miniaturas y teclado en bucle; zoom con `inert` + `aria-hidden` y `ESC` sale del zoom antes de cerrar; clic en backdrop cierra y clic en la hoja no; foco inicial en Cerrar, trampa de foco y retorno al disparador; scroll bloqueado (comprobado con rueda real); campos vacíos omitidos (BMO sin Año, HW 550 sin Año/Software, LA ZOWI sin Año/Software) y `reviewNote` ausente; sin overflow interno en 320 y 360px.
+  - Carteles: 8/8 con marco 3/4 y `object-contain` en la retícula; en el modal la imagen se muestra con su proporción nativa (sin recorte ni deformación).
+  - CLS = 0 en carga + scroll, tras clic real en filtro y tras abrir/cerrar el modal con clic real; consola sin errores ni advertencias.
+  - `@media print`: barra de filtros oculta y 3 capítulos visibles.
+- **Siguiente hito:** Fase 5 — `Footer` negro de cierre (`¿Hablamos?`), copia de email con toast, redes, ubicación y crédito.
