@@ -23,7 +23,7 @@ export function Navbar({ theme = 'light', onOpenIndex, indexOpen = false }: Navb
   const isDark = theme === 'dark'
   const { ui, navItems, brand, cvPdfUrl } = siteConfig
 
-  const linkClass = `inline-flex items-center py-1 text-sm font-medium transition-colors duration-200 ${
+  const linkClass = `inline-flex items-center px-1 py-1 text-sm font-medium transition-colors duration-200 ${
     isDark ? 'text-muted-dark hover:text-canvas' : 'text-muted-light hover:text-ink'
   }`
 
