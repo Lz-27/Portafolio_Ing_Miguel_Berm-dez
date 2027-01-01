@@ -252,7 +252,8 @@ export function ProjectModal({ project, initialIndex = 0, onClose }: ProjectModa
         aria-hidden={zoomed || undefined}
         className="relative mx-auto flex h-full w-full max-w-[1680px] flex-col overflow-hidden bg-canvas"
       >
-        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-ink px-5 md:px-10">
+        {/* Cabecera propia del diálogo (no `<header>`: evita duplicar el banner de la página) */}
+        <div className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-ink px-5 md:px-10">
           <p className="min-w-0 truncate font-numeric text-[0.6875rem] font-medium uppercase tracking-[0.2em] text-muted-light">
             <span>{discipline.number}</span>
             <span aria-hidden="true"> — </span>
@@ -268,28 +269,35 @@ export function ProjectModal({ project, initialIndex = 0, onClose }: ProjectModa
               type="button"
               onClick={onClose}
               aria-label={ui.closeProject}
-              className="inline-flex items-center gap-2 font-numeric text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-200 hover:text-muted-light"
+              className="inline-flex items-center gap-2 py-1 font-numeric text-xs font-medium uppercase tracking-[0.16em] transition-colors duration-200 hover:text-muted-light"
             >
               {ui.closeProject}
               <X size={18} strokeWidth={1.75} aria-hidden="true" />
             </button>
           </div>
-        </header>
+        </div>
 
         <div className="scrollbar-light min-h-0 flex-1 overflow-y-auto overscroll-contain lg:overflow-hidden">
           <div className="lg:grid lg:h-full lg:grid-cols-12">
             {/* Escenario + controles */}
             <div className="scrollbar-light flex flex-col lg:col-span-8 lg:min-h-0 lg:overflow-y-auto">
               <div className="flex min-h-[38vh] flex-1 items-center justify-center px-4 py-8 md:px-10 md:py-10">
-                <motion.img
-                  key={media.id}
-                  src={media.src}
-                  alt={media.alt}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={fadeTransition}
-                  className="h-auto max-h-[52vh] w-auto max-w-full object-contain lg:max-h-[60vh]"
-                />
+                {/* Marco con proporción conocida: reserva el espacio antes de que cargue la imagen (CLS = 0) */}
+                <div
+                  style={{ aspectRatio: media.aspectRatio ?? '4 / 3' }}
+                  className="relative max-h-[52vh] w-full lg:max-h-[60vh]"
+                >
+                  <motion.img
+                    key={media.id}
+                    src={media.src}
+                    alt={media.alt}
+                    decoding="async"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={fadeTransition}
+                    className="absolute inset-0 h-full w-full object-contain"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-between gap-4 border-t border-subtle-light px-5 py-3 md:px-10">
@@ -379,7 +387,11 @@ export function ProjectModal({ project, initialIndex = 0, onClose }: ProjectModa
             </div>
 
             {/* Ficha de la obra */}
-            <aside className="scrollbar-light border-t border-ink px-5 py-8 md:px-10 md:py-10 lg:col-span-4 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0">
+            <aside
+              tabIndex={0}
+              aria-label={ui.projectDetails}
+              className="scrollbar-light border-t border-ink px-5 py-8 md:px-10 md:py-10 lg:col-span-4 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0"
+            >
               <p className="font-numeric text-xs font-medium uppercase tracking-[0.2em] text-muted-light">
                 {discipline.number} — {discipline.title}
               </p>
@@ -448,7 +460,7 @@ export function ProjectModal({ project, initialIndex = 0, onClose }: ProjectModa
               type="button"
               onClick={() => setZoomed(false)}
               aria-label={ui.zoomOut}
-              className="inline-flex items-center gap-2 font-numeric text-xs font-medium uppercase tracking-[0.16em] text-canvas transition-colors duration-200 hover:text-muted-dark"
+              className="inline-flex items-center gap-2 py-1 font-numeric text-xs font-medium uppercase tracking-[0.16em] text-canvas transition-colors duration-200 hover:text-muted-dark"
             >
               {ui.zoomOut}
               <Minimize2 size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -471,6 +483,7 @@ export function ProjectModal({ project, initialIndex = 0, onClose }: ProjectModa
               key={media.id}
               src={media.src}
               alt={media.alt}
+              decoding="async"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={fadeTransition}
