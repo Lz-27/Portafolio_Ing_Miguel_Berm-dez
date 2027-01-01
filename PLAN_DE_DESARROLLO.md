@@ -268,27 +268,27 @@ Portafolio-Ing-Migue-_Bermúdez/
 ---
 
 ### Fase 6 — Pulido Visual, Rendimiento y Auditoría de Calidad (QA)
-- [ ] **Revisión de dirección de arte:** Verificar tensión de escala, alineación matemática de la retícula de 12 columnas, consistencia de `1px` y ausencia de estilos genéricos. Confirmar que el único color en pantalla proviene de las obras y del logo BMO.
-- [ ] **Rendimiento multimedia:**
-  - `loading="lazy"` y `decoding="async"` en imágenes bajo el pliegue; `fetchPriority="high"` únicamente en el Hero/retrato si aplica.
-  - Definir `width`/`height` o `aspect-ratio` en todos los contenedores multimedia para garantizar **CLS ≈ 0**.
-  - Recomendación de entrega de assets finales: WebP/AVIF optimizado para renders (ancho máx. 1800–2400px para Lightbox) y carteles verticales sin compresión agresiva en texto fino.
-- [ ] **Accesibilidad (WCAG AA+):**
-  - Contraste verificado en textos muted sobre blanco (`#525252`) y negro (`#A3A3A3`).
-  - Jerarquía semántica (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, único `<h1>` en Hero).
-  - Estados `:focus-visible` nítidos en blanco/negro sin anillos de color por defecto.
-  - `MotionConfig reducedMotion="user"` envolviendo `App.tsx`.
-  - Textos alternativos (`alt`) descriptivos para cada obra y retrato.
-- [ ] **Verificación técnica automatizada:**
-  - `pnpm exec tsc --noEmit`
-  - `pnpm run lint` (`oxlint`)
-  - `pnpm run build`
-  - Probar `pnpm run preview` en viewports `375×812`, `768×1024`, `1280×720`, `1440×900` y `1920×1080`.
-  - Probar flujo completo: navegación por anclas, inversión de color del `Navbar`, `IndexOverlay` con `ESC`, filtros de software, `ProjectModal` con flechas/zoom/`ESC`, copia de email y vista `@media print`.
+- [x] **Revisión de dirección de arte:** Verificar tensión de escala, alineación matemática de la retícula de 12 columnas, consistencia de `1px` y ausencia de estilos genéricos. Confirmar que el único color en pantalla proviene de las obras y del logo BMO. → Auditado sobre el DOM renderizado: `border-radius` 0 y `box-shadow: none` en todos los nodos, colores computados solo en escala de grises (`nonGray: []`), líneas de 1px y retícula de 12 columnas conservadas; el color queda en las imágenes de obras y en el logo BMO.
+- [x] **Rendimiento multimedia:**
+  - `loading="lazy"` y `decoding="async"` en imágenes bajo el pliegue; `fetchPriority="high"` únicamente en el Hero/retrato si aplica. → Las 32 imágenes del DOM usan `loading="lazy"` y `decoding="async"` (incluidas las del visor); el Hero es tipográfico sin imagen LCP, por lo que no aplica `fetchPriority`.
+  - Definir `width`/`height` o `aspect-ratio` en todos los contenedores multimedia para garantizar **CLS ≈ 0**. → Verificado: 0 imágenes sin proporción; `ProjectModal` reserva el escenario con `aspectRatio` y `decoding="async"`. CLS 0 en 375×812, 768×1024, 1280×720, 1440×900 y 1920×1080, y 0 al abrir el modal BMO en frío con red lenta y caché desactivada.
+  - Recomendación de entrega de assets finales: WebP/AVIF optimizado para renders (ancho máx. 1800–2400px para Lightbox) y carteles verticales sin compresión agresiva en texto fino. → Documentado en `README.md`; los archivos definitivos siguen pendientes de que el autor los entregue (ver §6).
+- [x] **Accesibilidad (WCAG AA+):**
+  - Contraste verificado en textos muted sobre blanco (`#525252`) y negro (`#A3A3A3`). → 219 textos visibles auditados: 0 fallos AA/AAA, mínimo 7,81:1 (objetivo AAA); el contraste de los botones de filtro activos se comprobó manualmente sobre la píldora negra (21:1).
+  - Jerarquía semántica (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, único `<h1>` en Hero). → Axe-core 4.10.2: 0 violaciones en la página principal (1440 y 390), `IndexOverlay`, `ProjectModal` y zoom; único `h1`, sin ids duplicados, sin controles sin nombre accesible. Corregido: etiqueta propia para la navegación del overlay (`indexOverlayNav`), `<header>` interno del modal sustituido por `<div>`, ficha lateral con scroll enfocable (`tabIndex=0` + `aria-label`), `aria-controls` solo mientras el overlay está montado y áreas táctiles ≥ 24×24 px (navbar, overlay, footer; el skip link solo mide 1×1 mientras está oculto).
+  - Estados `:focus-visible` nítidos en blanco/negro sin anillos de color por defecto. → `outline: 2px solid currentColor` con offset 4px en `index.css`.
+  - `MotionConfig reducedMotion="user"` envolviendo `App.tsx`. → Presente en `App.tsx`.
+  - Textos alternativos (`alt`) descriptivos para cada obra y retrato. → 0 imágenes sin `alt`; miniaturas e iconos decorativos usan `alt=""` + `aria-hidden="true"`.
+- [x] **Verificación técnica automatizada:**
+  - `pnpm exec tsc --noEmit` → exit 0 (el `tsconfig.json` solución tiene `files: []`; el chequeo real es `pnpm run typecheck` → `tsc -b`).
+  - `pnpm run lint` (`oxlint`) → exit 0.
+  - `pnpm run build` → exit 0.
+  - Probar `pnpm run preview` en viewports `375×812`, `768×1024`, `1280×720`, `1440×900` y `1920×1080`. → QA de flujo completa con CDP/Chromium headless: 0 fallos en los 5 viewports.
+  - Probar flujo completo: navegación por anclas, inversión de color del `Navbar`, `IndexOverlay` con `ESC`, filtros de software, `ProjectModal` con flechas/zoom/`ESC`, copia de email y vista `@media print`. → Todos verificados en los 5 viewports (ver §7).
 - [ ] **Auditoría de cierre pre-producción:**
-  - Validar que no quedan `TODO:` visibles en la UI ni placeholders temporales.
-  - Verificar ortografía de `"Clara Rodrigo ..."` y enlaces reales.
-  - Despliegue (Vercel / Netlify / Cloudflare Pages) desde build `dist/` con rutas estáticas correctas.
+  - Validar que no quedan `TODO:` visibles en la UI ni placeholders temporales. → Verificado: 0 textos `TODO`/`FIXME`/placeholders visibles en el DOM; los `TODO(confirmar)` son comentarios de datos y las ranuras «En preparación» son contenido explícito del showcase BMO.
+  - Verificar ortografía de `"Clara Rodrigo ..."` y enlaces reales. → Enlaces internos y externos visibles revisados; la ortografía de colaboradoras, LinkedIn/Behance y años/software siguen pendientes de confirmación del autor (marcados como `TODO(confirmar)` en `portfolioData.ts`).
+  - Despliegue (Vercel / Netlify / Cloudflare Pages) desde build `dist/` con rutas estáticas correctas. → Pendiente de credenciales del autor (los CLI de hosting no están instalados en el entorno); pasos documentados en `README.md`. El build `dist/` está listo y la navegación es solo por hash, por lo que no requiere rewrites SPA.
 
 ---
 
@@ -402,3 +402,30 @@ Portafolio-Ing-Migue-_Bermúdez/
   - `@media print`: footer y toast ocultos, CV visible.
   - CLS = 0 en carga + scroll y tras copiar con clic real; toast visible, centrado y dentro del viewport; consola sin errores ni advertencias.
 - **Siguiente hito:** Fase 6 — pulido visual, rendimiento multimedia, accesibilidad, print, assets en alta resolución, despliegue y resolución de los `TODO(confirmar)`.
+
+### 31/12/2026 — Fase 6 completada (rama `ai-changes`)
+
+- **Auditoría inicial (axe-core 4.10.2 + CDP, sin añadir dependencias):**
+  - Página principal (1440 y 390): 0 violaciones.
+  - `IndexOverlay` abierto: 1 violación `landmark-unique` (dos `<nav>` con la misma etiqueta «Índice de contenidos») y `aria-valid-attr-value` dudoso por `aria-controls` cuando el overlay no está montado.
+  - `ProjectModal` abierto: 3 violaciones (`landmark-no-duplicate-banner` y `landmark-unique` por el `<header>` interno del diálogo; `scrollable-region-focusable` en la ficha lateral con scroll propio).
+- **Correcciones de accesibilidad (commits `0f3e385`, `96c3acf`, `784dacc`, `5cc062a`, `fdca1f3`, `9d0c76a`):**
+  - Nueva etiqueta `ui.indexOverlayNav` («Navegación del índice») en `UiLabels`/`siteConfig.ui`, usada por el `<nav>` de `IndexOverlay`; su botón de cierre amplía área táctil (`py-1`).
+  - `ProjectModal`: cabecera propia del diálogo como `<div>` (sin duplicar el banner de la página); ficha lateral con `tabIndex={0}`, `aria-label={ui.projectDetails}` («Ficha de la obra») y `role` implícito de región; escenario con marco `aspect-ratio` y `decoding="async"` en las dos imágenes `motion.img` (incluido el zoom). Nueva etiqueta `ui.projectDetails`.
+  - `Navbar`: `aria-controls` solo cuando el overlay está abierto; enlaces con `px-1.5 py-1` y controles con `py-1` para garantizar áreas táctiles ≥ 24×24 px; `Footer`: enlace «Volver arriba» con `py-1`.
+- **QA de flujo completo (CDP/Chromium headless, build de producción en `pnpm run preview`, 375×812, 768×1024, 1280×720, 1440×900 y 1920×1080) — 0 fallos:**
+  - Sin overflow horizontal ni scroll lateral en los 5 viewports.
+  - `IndexOverlay`: abre con `role="dialog"`, foco dentro, `aria-expanded`/`aria-controls` correctos, `ESC` cierra y devuelve el foco; el enlace `#cv` aterriza a 64px; en `lg+` el enlace «Proyectos» del navbar también aterriza a 64px.
+  - Inversión del `Navbar`: `dark` (fondo negro, texto blanco) al colocar una banda oscura bajo la línea de sondeo de 72px; coherencia en el footer según su posición y vuelta a `light` arriba.
+  - Filtros de software: `Gráfico` → 3 (Photoshop, Illustrator, CorelDRAW), `CAD & 3D` → 5, `Todos` → 8; `aria-pressed` correcto y botones ≥ 24×24 px.
+  - `ProjectModal`: BMO abre en `02 / 09`, `ArrowRight` → `03 / 09`, zoom sincronizado (`03 / 09` → `04 / 09`), `ESC` sale del zoom sin cerrar, segundo `ESC` cierra y devuelve el foco al disparador; ficha lateral enfocable/etiquetada y sin `<header>` interno.
+  - Copia de email: ruta Clipboard API escribe `miguel90es@gmail.com`, toast «Email copiado» y botón actualizado.
+  - `@media print`: header, footer y barra de filtros ocultos; CV visible.
+  - Consola sin errores ni advertencias en el flujo completo.
+- **Auditoría de cierre (mismo build):**
+  - Axe-core: 0 violaciones en página principal (1440 y 390), `IndexOverlay`, `ProjectModal` y zoom. Único `incomplete` revisado manualmente: `aria-controls="index-overlay"` apunta al `id="index-overlay"` que existe mientras el overlay está montado.
+  - Contraste: 219 textos visibles, 0 fallos AA/AAA, mínimo 7,81:1.
+  - DOM: 32 imágenes (todas `lazy` + `async` + proporción reservada, 0 sin `alt`), 0 ids duplicados, 0 botones/enlaces sin nombre accesible, 0 colores no grises, 0 `border-radius`/`box-shadow`, 0 TODO/placeholders visibles, targets < 24px solo el skip link oculto.
+  - CLS 0 en los 5 viewports y 0 al abrir el modal BMO en frío (390px, red lenta, caché desactivada; el fallo de 0,083 detectado antes se corrigió con el marco de proporción del escenario).
+  - Capturas revisadas del modal BMO a 1440×900 y 390×844: imagen `object-contain` centrada y marco estable.
+- **Pendientes externos (no bloquean el desarrollo):** assets finales en alta resolución (WebP/AVIF 1800–2400px para el lightbox), confirmación de `TODO(confirmar)` (ortografía de colaboradoras, años/software, LinkedIn/Behance, `cvPdfUrl`, `og:url`/`og:image`) y despliegue desde `dist/` con las credenciales del autor.
