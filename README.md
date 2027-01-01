@@ -96,13 +96,45 @@ Todo el contenido editorial está en `src/data/portfolioData.ts`:
 - **Toast:** notificación monocromática propia en una región `role="status"` `aria-live="polite"` que se autoculta a los 3,2 s y respeta `prefers-reduced-motion`.
 - **Redes y ficha:** ubicación, teléfono (`tel:`) y redes externas con `rel="noopener noreferrer"`; LinkedIn y Behance se ocultan mientras sean `null`. El footer se oculta al imprimir.
 
+## Calidad, accesibilidad y rendimiento
+
+- **Accesibilidad:** axe-core 4.10.2 sin violaciones en la página principal (1440 y 390 px), `IndexOverlay`, `ProjectModal` y su zoom. Único `h1`, jerarquía de landmarks (`header`, `nav`, `main`, `footer`), `:focus-visible` monocromático global (`outline: 2px solid currentColor`, offset 4 px), `MotionConfig reducedMotion="user"` y áreas táctiles ≥ 24×24 px (el skip link solo mide 1×1 mientras está oculto).
+- **Contraste:** 219 textos visibles auditados, 0 fallos AA/AAA y mínimo 7,81:1; los textos muted usan `#525252` sobre blanco y `#A3A3A3` sobre negro.
+- **Imágenes:** todas usan `loading="lazy"` y `decoding="async"`, con `alt` descriptivo en obras y retrato (decorativas con `alt=""` + `aria-hidden="true"`). Cada marco reserva su proporción (`width`/`height` o `aspect-ratio`) y el escenario del visor usa un marco de proporción conocida.
+- **CLS:** 0 en carga + scroll en 375×812, 768×1024, 1280×720, 1440×900 y 1920×1080, y 0 al abrir el visor BMO en frío con red lenta y caché desactivada.
+- **Flujo verificado (CDP/Chromium headless):** anclas a 64 px, inversión del `Navbar`, `IndexOverlay` con `ESC` y retorno de foco, filtros de software, `ProjectModal` con flechas/zoom/`ESC`, copia de email con toast y `@media print` (header, footer y filtros ocultos; CV visible). Sin overflow horizontal ni errores de consola.
+- **Dirección de arte:** sin `border-radius`, `box-shadow`, degradados ni colores fuera de la escala de grises en la interfaz; el color queda en las imágenes de las obras y en el logo BMO.
+
 ## Assets
 
 Las láminas originales aportadas por el autor están en `src/assets/images/fuente/` y se usaron para transcribir el contenido y recortar las imágenes individuales de cada obra.
 
 > **Nota:** los recortes derivan de láminas de 800×450 px. Son funcionales para desarrollo, pero antes de publicar deben sustituirse por los archivos finales en alta resolución (mismos nombres de archivo para no tocar los imports).
 
+- **Recomendación de entrega:** renders en WebP o AVIF con ancho máximo de 1800–2400 px para el lightbox; carteles verticales sin compresión agresiva para no degradar el texto fino. Los fondos transparentes (logo BMO) pueden mantenerse en PNG/WebP con alfa.
+
 Los 8 iconos de `src/assets/logos/` son SVGs monocromáticos provisionales (`viewBox="0 0 48 48"`, `currentColor`) pensados para usarse como máscara CSS o SVG en línea, y pueden sustituirse por los logotipos oficiales.
+
+## Despliegue
+
+El sitio es una SPA estática sin router de rutas: toda la navegación usa anclas (`#inicio`, `#cv`, `#diseno-producto`…) e `IndexOverlay`, por lo que **no necesita rewrites ni redirecciones SPA**. El build de producción se genera en `dist/`:
+
+```bash
+pnpm install
+pnpm build       # tsc -b && vite build → dist/
+pnpm preview     # comprobar el build en local (http://localhost:4173)
+```
+
+Configuración equivalente en cualquier hosting estático (Node 20+):
+
+| Plataforma | Build command | Output directory | Notas |
+| :--- | :--- | :--- | :--- |
+| **Vercel** | `pnpm build` | `dist` | Framework preset «Vite»; sin rewrites |
+| **Netlify** | `pnpm build` | `dist` | Publish directory `dist`; sin `_redirects` |
+| **Cloudflare Pages** | `pnpm build` | `dist` | Build output directory `dist` |
+| **GitHub Pages / otro** | `pnpm build` | `dist` | Servir `dist/` en la raíz del dominio (o ajustar `base` en `vite.config.ts` si se publica en subruta) |
+
+El despliegue real queda pendiente de las credenciales del autor; no hay CLI de hosting instalado en este entorno ni archivos de configuración específicos de plataforma.
 
 ## Pendientes antes de publicar
 
@@ -111,9 +143,11 @@ Los puntos abiertos están marcados con `TODO(confirmar)` en `src/data/portfolio
 - Ortografía de colaboradoras («Clara Rodrigo Penis», «Laura Dalmau»).
 - Año y software de cada obra; LinkedIn y Behance (si se añaden, aparecerán solos en el footer).
 - CV en PDF (`public/cv-miguel-bermudez.pdf` → `cvPdfUrl`).
-- Assets finales en alta resolución y metadatos `og:url` / `og:image`.
+- Assets finales en alta resolución (WebP/AVIF, ver recomendaciones arriba) y metadatos `og:url` / `og:image`.
+- Despliegue en el hosting elegido con las credenciales del autor (ver «Despliegue»).
 
 ## Estado
 
-- **Fases 0–5 completadas** en la rama `ai-changes` (pendiente de revisión y fusión en `main`).
-- **Fase 6 pendiente:** pulido visual, rendimiento multimedia, auditoría de accesibilidad, print, assets finales y despliegue.
+- **Fases 0–6 completadas** en la rama `ai-changes` (pendiente de revisión y fusión en `main`).
+- **Fase 6 cerrada:** dirección de arte, rendimiento multimedia, accesibilidad WCAG AA+/AAA, verificación técnica, QA de flujo en 5 viewports, print y documentación de despliegue.
+- **Pendientes externos:** sustitución de assets por los originales en alta resolución, confirmación de los `TODO(confirmar)` y despliegue desde `dist/`.
