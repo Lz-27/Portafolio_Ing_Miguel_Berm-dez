@@ -225,64 +225,70 @@ Portafolio-Ing-Migue-_Bermúdez/
 ---
 
 ### Fase 4 — Catálogo de Obras por Capítulo y Caso de Estudio / Lightbox
-- [ ] Barra de **filtrado rápido de disciplinas** (`Todas` / `01 3D` / `02 Producto` / `03 Gráfico`) discreta y monocromática antes o anclada a los capítulos, permitiendo saltar o aislar disciplinas sin perder el hilo editorial.
-- [ ] `src/components/sections/Works3D.tsx` (**01 — Modelado y Renderizado 3D**):
+- [x] Barra de **filtrado rápido de disciplinas** (`Todas` / `01 3D` / `02 Producto` / `03 Gráfico`) discreta y monocromática antes o anclada a los capítulos, permitiendo saltar o aislar disciplinas sin perder el hilo editorial.
+  - → `src/components/ui/DisciplineFilter.tsx` + integración en `App.tsx`: barra `h-12` (`data-print-hide`) anclada con `sticky top-16` dentro de `#catalogo` (ocupa la franja 64→112px bajo el header). Cada opción es un botón con `aria-pressed`, etiquetas completas desde `sm` y cortas en móvil (`Todas`, `3D`, `Producto`, `Gráfico`) conservando el `aria-label` completo (`01 3D`…); contador dinámico `formatPieceCount` (`aria-live="polite"`, oculto en `<sm`) y píldora negra deslizante con `layoutId`. Al aislar una disciplina se actualiza el hash (`history.replaceState`) y se aterriza en su capítulo a 112px (`ChapterDivider` con `scroll-mt-28`); `Todas` aterriza en `#catalogo` a 64px. `IndexOverlay` recibe `onNavigate` para restaurar el catálogo completo si el enlace apunta a una disciplina filtrada, y un listener de `hashchange` en `App` mantiene el filtro sincronizado con enlaces directos.
+- [x] `src/components/sections/Works3D.tsx` (**01 — Modelado y Renderizado 3D**):
   - Encabezado con `ChapterDivider` (`01 Modelado y Renderizado 3D`).
   - Grid asimétrico 12 columnas (ej. 5/7 o 40/60) destacando *Entorno arquitectónico* y *Composición de la imagen*.
   - Metadatos discretos al pie (`Título`, `Tipo / Colaboración`, línea `1px`, trigger de inspección).
-- [ ] `src/components/sections/ProductShowcase.tsx` (**02 — Diseño de Producto**):
+  - → Dos obras destacadas con `WorkCard`: *Composición de la imagen* (`md:col-span-7`, paisaje) y *Entorno arquitectónico* (`md:col-span-4 md:col-start-9 md:mt-24`, retrato desplazado). La obra secundaria (*Render y Animación de Producto*) se resuelve como fila editorial 4/8 con ficha (`dl`), descripción, CTA y galería completa clicable que abre el visor en la imagen pulsada.
+- [x] `src/components/sections/ProductShowcase.tsx` (**02 — Diseño de Producto**):
   - Encabezado con `ChapterDivider` (`02 Diseño de Producto`) — banda negra coherente con 01 y 03.
   - Showcase full-width de **BMO — Sacapuntas eléctrico** (colaboración: Pedro Romero López): logo pixelado multicolor + render de estudio sobre fondo blanco + ficha técnica lateral minimalista.
   - Ranuras preparadas y extensibles (ocultables automáticamente si aún están vacías o mostrables en modo ficha futura) para **bocetos**, **vistas técnicas / planos CAD**, **futuro visor 3D opcional** y **próximos proyectos / TFG**.
-- [ ] `src/components/sections/GraphicGallery.tsx` (**03 — Diseño Gráfico**):
+  - → Showcase 7/5 (logo + render principal a la izquierda; ficha `dl` con colaboración, rol, software y año, descripción, créditos y CTA negro a la derecha), derivado de `productShowcase` en `portfolioData.ts`. Galería de proceso («Del concepto al prototipo») en `columns-1 sm:columns-2 lg:columns-3` con `break-inside-avoid`; 3 ranuras futuras con borde discontinuo y estado «En preparación» que se ocultan solas si `futureSlots` está vacío; filas editoriales 5/7 para el resto de proyectos (HW 550).
+- [x] `src/components/sections/GraphicGallery.tsx` (**03 — Diseño Gráfico**):
   - Encabezado con `ChapterDivider` (`03 Diseño Gráfico`) y subtítulo *"Carteles de eventos y vídeos musicales"*.
   - Retícula limpia de 3 columnas (`1` en móvil, `2` en tablet, `3` en escritorio).
   - Contenedores `aspect-[3/4]` con `object-contain` para que **ningún cartel se recorte jamás** (*LA ZOWI*, *"SIN CARNÉ" — Bad Gyal*, *"Quiero Decirte" — Abraham Mateo y Ana Mena*), respetando íntegramente su color y tipografía original.
-- [ ] `src/components/ui/ProjectModal.tsx` (Caso de estudio + Lightbox de alta resolución):
+  - → `WorkCard frame="poster"` (`aspect-[3/4]`, `object-contain`, `p-3 md:p-4`) para las 8 piezas gráficas (7 carteles + Diseño de logotipos), con retícula `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`.
+- [x] `src/components/ui/ProjectModal.tsx` (Caso de estudio + Lightbox de alta resolución):
   - Vista modal editorial en blanco/negro (máximo protagonismo a la obra).
   - Información: título, disciplina, colaboración, año y software (los campos vacíos se omiten en producción para mantener limpieza visual; solo se indica pendiente en comentarios de `portfolioData.ts`).
   - Galería multi-imagen con controles `←` / `→` (clic y teclado), indicador `01 / N`, cierre por `ESC` y clic en backdrop.
   - Modo **zoom limpio** sobre renders y carteles para apreciar texturas, tipografía y créditos cinematográficos.
   - Gestión de accesibilidad: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, trampa de foco y bloqueo de scroll de fondo.
+  - → Hoja editorial a pantalla completa sobre marco negro: cabecera con disciplina, contador `01 / N` y Cerrar; escenario de imagen (8/12) + barra de caption, flechas, `Ampliar` y tira de miniaturas; ficha lateral (4/12) con título `h2#project-modal-title`, subtítulo, párrafos, `dl` (Disciplina, Colaboración, Año, Software, Rol — los vacíos se omiten; `reviewNote` nunca se renderiza) y créditos. Navegación en bucle con botones, miniaturas y teclado; zoom como capa `fixed` negra con contador, flechas y `Reducir`, dejando la hoja `inert` + `aria-hidden`. Foco inicial en Cerrar, trampa de `Tab`, `ESC` por capas (zoom → modal), cierre por backdrop, bloqueo de scroll en `html`/`body` y retorno de foco al disparador; animaciones solo de `opacity` para no romper los `fixed` internos. `WorkCard` compartido con patrón de botón extendido (`::after`) y anillo de foco en la tarjeta completa.
 
-**Criterio de salida:** Todas las obras se inspeccionan en alta resolución sin recortes ni saltos de layout (CLS = 0), y el añadir un 7.º proyecto (ej. TFG) solo exige añadir un objeto en `portfolioData.ts`.
+**Criterio de salida:** Todas las obras se inspeccionan en alta resolución sin recortes ni saltos de layout (CLS = 0), y el añadir un 7.º proyecto (ej. TFG) solo exige añadir un objeto en `portfolioData.ts`. → Verificado en Chromium headless: las 13 obras (26 disparadores) abren su caso de estudio con la galería completa (BMO 9, HW 550 4, Render y animación 3, resto 1–2); filtros `Todas` 13 / `01 3D` 3 / `02 Producto` 2 / `03 Gráfico` 8 piezas con anclas a 112px y barra sticky a 64px; sin scroll horizontal en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px; CLS = 0 en carga, scroll, clic real en filtro y apertura/cierre del modal; consola sin errores.
 
 ---
 
 ### Fase 5 — Footer / Contacto Directo
-- [ ] `src/components/layout/Footer.tsx`:
+- [x] `src/components/layout/Footer.tsx`:
   - Bloque negro `#000000` de cierre a gran escala (min-height generoso).
   - Titular monumental `¿Hablamos?` o `Contacto` + `CurvedArrow` animada.
   - Email configurable con **copia en un clic** + notificación *toast* minimalista monocromática (sin librerías externas).
   - Enlaces externos configurables (`LinkedIn`, `Behance`, `Instagram`) con `rel="noopener noreferrer"`; si un enlace no está definido aún, se oculta limpiamente o se gestiona desde `SiteConfig`.
   - Ubicación (`Sevilla / Cádiz, España`) y crédito `© 2026 Miguel José Bermúdez Vendoiro`.
+  - → `<footer id="contacto" data-theme="dark" data-print-hide aria-labelledby="contacto-title">` con `min-h-[82svh]` (`md:min-h-[86svh]`), cabecera «Contacto» + `CurvedArrow`, `h2` monumental «¿Hablamos?» (`clamp(2.75rem,13.5vw,13rem)`) y descripción. Retícula 12 columnas: email grande (`mailto:`) + botón «Copiar email» a la izquierda; ficha `dl` (Ubicación, Teléfono `tel:`) y lista de redes a la derecha. Pie con crédito y enlace «Volver arriba» (`#inicio`). Redes derivadas de `siteConfig.contact` (`LinkedIn`/`Behance` nulos se omiten; solo Instagram visible) con `target="_blank"` + `rel="noopener noreferrer"` y aviso `sr-only` de pestaña nueva. Copia con `navigator.clipboard.writeText` y fallback `<textarea>` + `document.execCommand('copy')` (devuelve el foco al botón); toast propio con `AnimatePresence` en región `role="status"` `aria-live="polite"` siempre montada, autocultado a los 3,2 s, reiniciable con clics repetidos y respetuoso con `prefers-reduced-motion`. Textos y etiquetas en `footerContent` + `siteConfig.ui` (commits `9437705`, `165efcd`); `App.tsx` sustituye el bloque provisional por `<Footer />` (`55a9fd7`).
 
-**Criterio de salida:** Interacción de copia de email fiable (con fallback en entornos sin `navigator.clipboard`) y contraste AAA.
+**Criterio de salida:** Interacción de copia de email fiable (con fallback en entornos sin `navigator.clipboard`) y contraste AAA. → Verificado en Chromium headless: copia principal (Clipboard API), fallback sin `navigator.clipboard`, rechazo de `writeText`, fallo de `execCommand` y lectura real del portapapeles; toast anunciado y autocultado; contraste mínimo 8,33:1 en los 15 textos visibles del footer; sin scroll horizontal en 320–1920px; CLS = 0; consola sin errores.
 
 ---
 
 ### Fase 6 — Pulido Visual, Rendimiento y Auditoría de Calidad (QA)
-- [ ] **Revisión de dirección de arte:** Verificar tensión de escala, alineación matemática de la retícula de 12 columnas, consistencia de `1px` y ausencia de estilos genéricos. Confirmar que el único color en pantalla proviene de las obras y del logo BMO.
-- [ ] **Rendimiento multimedia:**
-  - `loading="lazy"` y `decoding="async"` en imágenes bajo el pliegue; `fetchPriority="high"` únicamente en el Hero/retrato si aplica.
-  - Definir `width`/`height` o `aspect-ratio` en todos los contenedores multimedia para garantizar **CLS ≈ 0**.
-  - Recomendación de entrega de assets finales: WebP/AVIF optimizado para renders (ancho máx. 1800–2400px para Lightbox) y carteles verticales sin compresión agresiva en texto fino.
-- [ ] **Accesibilidad (WCAG AA+):**
-  - Contraste verificado en textos muted sobre blanco (`#525252`) y negro (`#A3A3A3`).
-  - Jerarquía semántica (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, único `<h1>` en Hero).
-  - Estados `:focus-visible` nítidos en blanco/negro sin anillos de color por defecto.
-  - `MotionConfig reducedMotion="user"` envolviendo `App.tsx`.
-  - Textos alternativos (`alt`) descriptivos para cada obra y retrato.
-- [ ] **Verificación técnica automatizada:**
-  - `pnpm exec tsc --noEmit`
-  - `pnpm run lint` (`oxlint`)
-  - `pnpm run build`
-  - Probar `pnpm run preview` en viewports `375×812`, `768×1024`, `1280×720`, `1440×900` y `1920×1080`.
-  - Probar flujo completo: navegación por anclas, inversión de color del `Navbar`, `IndexOverlay` con `ESC`, filtros de software, `ProjectModal` con flechas/zoom/`ESC`, copia de email y vista `@media print`.
+- [x] **Revisión de dirección de arte:** Verificar tensión de escala, alineación matemática de la retícula de 12 columnas, consistencia de `1px` y ausencia de estilos genéricos. Confirmar que el único color en pantalla proviene de las obras y del logo BMO. → Auditado sobre el DOM renderizado: `border-radius` 0 y `box-shadow: none` en todos los nodos, colores computados solo en escala de grises (`nonGray: []`), líneas de 1px y retícula de 12 columnas conservadas; el color queda en las imágenes de obras y en el logo BMO.
+- [x] **Rendimiento multimedia:**
+  - `loading="lazy"` y `decoding="async"` en imágenes bajo el pliegue; `fetchPriority="high"` únicamente en el Hero/retrato si aplica. → Las 32 imágenes del DOM usan `loading="lazy"` y `decoding="async"` (incluidas las del visor); el Hero es tipográfico sin imagen LCP, por lo que no aplica `fetchPriority`.
+  - Definir `width`/`height` o `aspect-ratio` en todos los contenedores multimedia para garantizar **CLS ≈ 0**. → Verificado: 0 imágenes sin proporción; `ProjectModal` reserva el escenario con `aspectRatio` y `decoding="async"`. CLS 0 en 375×812, 768×1024, 1280×720, 1440×900 y 1920×1080, y 0 al abrir el modal BMO en frío con red lenta y caché desactivada.
+  - Recomendación de entrega de assets finales: WebP/AVIF optimizado para renders (ancho máx. 1800–2400px para Lightbox) y carteles verticales sin compresión agresiva en texto fino. → Documentado en `README.md`; los archivos definitivos siguen pendientes de que el autor los entregue (ver §6).
+- [x] **Accesibilidad (WCAG AA+):**
+  - Contraste verificado en textos muted sobre blanco (`#525252`) y negro (`#A3A3A3`). → 219 textos visibles auditados: 0 fallos AA/AAA, mínimo 7,81:1 (objetivo AAA); el contraste de los botones de filtro activos se comprobó manualmente sobre la píldora negra (21:1).
+  - Jerarquía semántica (`<header>`, `<nav>`, `<main>`, `<section>`, `<footer>`, único `<h1>` en Hero). → Axe-core 4.10.2: 0 violaciones en la página principal (1440 y 390), `IndexOverlay`, `ProjectModal` y zoom; único `h1`, sin ids duplicados, sin controles sin nombre accesible. Corregido: etiqueta propia para la navegación del overlay (`indexOverlayNav`), `<header>` interno del modal sustituido por `<div>`, ficha lateral con scroll enfocable (`tabIndex=0` + `aria-label`), `aria-controls` solo mientras el overlay está montado y áreas táctiles ≥ 24×24 px (navbar, overlay, footer; el skip link solo mide 1×1 mientras está oculto).
+  - Estados `:focus-visible` nítidos en blanco/negro sin anillos de color por defecto. → `outline: 2px solid currentColor` con offset 4px en `index.css`.
+  - `MotionConfig reducedMotion="user"` envolviendo `App.tsx`. → Presente en `App.tsx`.
+  - Textos alternativos (`alt`) descriptivos para cada obra y retrato. → 0 imágenes sin `alt`; miniaturas e iconos decorativos usan `alt=""` + `aria-hidden="true"`.
+- [x] **Verificación técnica automatizada:**
+  - `pnpm exec tsc --noEmit` → exit 0 (el `tsconfig.json` solución tiene `files: []`; el chequeo real es `pnpm run typecheck` → `tsc -b`).
+  - `pnpm run lint` (`oxlint`) → exit 0.
+  - `pnpm run build` → exit 0.
+  - Probar `pnpm run preview` en viewports `375×812`, `768×1024`, `1280×720`, `1440×900` y `1920×1080`. → QA de flujo completa con CDP/Chromium headless: 0 fallos en los 5 viewports.
+  - Probar flujo completo: navegación por anclas, inversión de color del `Navbar`, `IndexOverlay` con `ESC`, filtros de software, `ProjectModal` con flechas/zoom/`ESC`, copia de email y vista `@media print`. → Todos verificados en los 5 viewports (ver §7).
 - [ ] **Auditoría de cierre pre-producción:**
-  - Validar que no quedan `TODO:` visibles en la UI ni placeholders temporales.
-  - Verificar ortografía de `"Clara Rodrigo ..."` y enlaces reales.
-  - Despliegue (Vercel / Netlify / Cloudflare Pages) desde build `dist/` con rutas estáticas correctas.
+  - Validar que no quedan `TODO:` visibles en la UI ni placeholders temporales. → Verificado: 0 textos `TODO`/`FIXME`/placeholders visibles en el DOM; los `TODO(confirmar)` son comentarios de datos y las ranuras «En preparación» son contenido explícito del showcase BMO.
+  - Verificar ortografía de `"Clara Rodrigo ..."` y enlaces reales. → Enlaces internos y externos visibles revisados; la ortografía de colaboradoras, LinkedIn/Behance y años/software siguen pendientes de confirmación del autor (marcados como `TODO(confirmar)` en `portfolioData.ts`).
+  - Despliegue (Vercel / Netlify / Cloudflare Pages) desde build `dist/` con rutas estáticas correctas. → Pendiente de credenciales del autor (los CLI de hosting no están instalados en el entorno); pasos documentados en `README.md`. El build `dist/` está listo y la navegación es solo por hash, por lo que no requiere rewrites SPA.
 
 ---
 
@@ -361,3 +367,65 @@ Portafolio-Ing-Migue-_Bermúdez/
   - `@media print`: navbar, barra de progreso, overlay y acciones del CV ocultos; contenido del CV visible.
   - Consola sin errores ni advertencias.
 - **Siguiente hito:** Fase 4 — catálogo de obras (`Works3D`, `ProductShowcase`, `GraphicGallery`), barra de filtrado de disciplinas y `ProjectModal`.
+
+### 30/12/2026 — Fase 4 completada (rama `ai-changes`)
+
+- **Modelo y datos:** `Discipline.filterLabel`, `DisciplineFilterValue`, `ProductShowcaseContent` / `productShowcase` (textos del showcase BMO, galería de proceso, ranuras futuras y próximos proyectos), selectores `getProjectById` y `formatImageCount`, y nuevas etiquetas de `UiLabels` (filtros, inspección, cierre, navegación de galería, zoom, metadatos y estado de ranuras futuras).
+- **`DisciplineFilter`:** barra monocromática de 48px con `aria-pressed`, píldora `layoutId`, etiquetas cortas en móvil con `aria-label` completo y contador `aria-live`; integrada en `App.tsx` como franja sticky bajo el header dentro de `#catalogo`.
+- **`WorkCard`:** tarjeta reutilizable con botón extendido (`::after`) para que toda la pieza sea accionable sin anidar encabezados en `<button>`, marcos `native` (proporción real de la portada) y `poster` (`aspect-[3/4]` + `object-contain`), pie con título, subtítulo, colaboración, línea de 1px, número de imágenes y trigger «Inspeccionar».
+- **Capítulos:** `Works3D` (retícula asimétrica 7/4 con fila secundaria 4/8 y galería clicable que abre el visor en la imagen pulsada), `ProductShowcase` (showcase BMO 7/5, galería de proceso en columnas, 3 ranuras futuras con borde discontinuo y filas editoriales para HW 550) y `GraphicGallery` (retícula 1/2/3 con 8 carteles en marco 3/4).
+- **`ProjectModal`:** visor editorial con galería multi-imagen, teclado (`←` / `→` / `ESC`), miniaturas, modo zoom con `inert` + `aria-hidden` en la hoja de fondo, trampa de foco, bloqueo de scroll, retorno de foco y omisión de campos vacíos (`reviewNote` excluido). Se añadió la utilidad `.scrollbar-light` en `index.css`.
+- **Navegación y anclas:** el filtro sincroniza el hash y aterriza a 112px (`ChapterDivider` pasa a `scroll-mt-28`); `IndexOverlay` incorpora `onNavigate` para restaurar el catálogo si el destino estaba filtrado; un listener de `hashchange` en `App` mantiene la coherencia con enlaces directos.
+- **Validación (CDP/Chromium headless):**
+  - `pnpm run typecheck`, `pnpm run lint` y `pnpm run build` en verde.
+  - Sin scroll horizontal ni elementos desbordados en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px, recorriendo la página completa.
+  - Filtros: `Todas` 13 piezas, `01 3D` 3, `02 Producto` 2, `03 Gráfico` 8; barra sticky a 64px; anclas de capítulo a 112px; overlay y `hashchange` restauran el catálogo cuando el destino estaba oculto; `prefers-reduced-motion` operativo; las 4 opciones caben sin scroll interno desde 320px.
+  - Modal: las 13 obras (26 disparadores) abren su caso de estudio; BMO 9 imágenes, HW 550 4, Render y animación 3; flechas, botones, miniaturas y teclado en bucle; zoom con `inert` + `aria-hidden` y `ESC` sale del zoom antes de cerrar; clic en backdrop cierra y clic en la hoja no; foco inicial en Cerrar, trampa de foco y retorno al disparador; scroll bloqueado (comprobado con rueda real); campos vacíos omitidos (BMO sin Año, HW 550 sin Año/Software, LA ZOWI sin Año/Software) y `reviewNote` ausente; sin overflow interno en 320 y 360px.
+  - Carteles: 8/8 con marco 3/4 y `object-contain` en la retícula; en el modal la imagen se muestra con su proporción nativa (sin recorte ni deformación).
+  - CLS = 0 en carga + scroll, tras clic real en filtro y tras abrir/cerrar el modal con clic real; consola sin errores ni advertencias.
+  - `@media print`: barra de filtros oculta y 3 capítulos visibles.
+- **Siguiente hito:** Fase 5 — `Footer` negro de cierre (`¿Hablamos?`), copia de email con toast, redes, ubicación y crédito.
+
+### 30/12/2026 — Fase 5 completada (rama `ai-changes`)
+
+- **Modelo y datos:** interfaz `FooterContent` y `footerContent` (eyebrow, titular «¿Hablamos?», descripción, rótulos de email/ubicación/teléfono/redes y crédito `© 2026 Miguel José Bermúdez Vendoiro`), más etiquetas de interfaz (`copyEmail`, `emailCopied`, `copyEmailError`, `socialNavLabel`, `backToTop`, `opensInNewTab`). El email, el teléfono, la ubicación y las redes se siguen leyendo de `siteConfig.contact`.
+- **`Footer`:** bloque negro `#000000` de cierre a pantalla casi completa (`min-h-[82svh]` / `md:min-h-[86svh]`) con `data-theme="dark"` (invierte Navbar y barra de progreso), `id="contacto"` y `aria-labelledby` al `h2` «¿Hablamos?». Titular monumental con `CurvedArrow` animada al hover; email `mailto:` con botón «Copiar email»; ficha `dl` con ubicación y teléfono (`tel:`); lista de redes desde `siteConfig.contact` (LinkedIn y Behance nulos se omiten; solo Instagram visible) con `target="_blank"`, `rel="noopener noreferrer"` y aviso para lectores de pantalla; pie con crédito y enlace «Volver arriba».
+- **Copia de email y toast:** `navigator.clipboard.writeText` como ruta principal y fallback con `<textarea>` temporal + `document.execCommand('copy')` que restaura el foco en el botón. Toast monocromático propio con `AnimatePresence` dentro de una región `role="status"` + `aria-live="polite"` + `aria-atomic="true"` siempre montada, con autocultado a los 3,2 s, reinicio en clics repetidos y respeto a `prefers-reduced-motion`.
+- **Integración:** `App.tsx` retira el bloque de contacto provisional y monta `<Footer />` tras `</main>`; el pie se oculta en impresión (`data-print-hide`).
+- **Validación (CDP/Chromium headless):**
+  - `pnpm run typecheck`, `pnpm run lint` y `pnpm run build` en verde.
+  - Sin scroll horizontal ni elementos desbordados en 320, 360, 375, 414, 768, 1024, 1280, 1440 y 1920px, recorriendo la página completa con el footer incluido.
+  - Contraste WCAG AAA: mínimo 8,33:1 en los 15 textos visibles del footer (objetivo ≥ 7:1 en texto normal).
+  - Navegación: el enlace «Contacto» del navbar y el del `IndexOverlay` aterrizan con el footer a 64px y el header invertido a `dark`; «Volver arriba» regresa a `#inicio` con el header en `light`; el enlace profundo `/#contacto` también aterriza a 64px en oscuro.
+  - Copia: ruta principal con Clipboard API (sin tocar `execCommand`), fallback sin `navigator.clipboard`, `writeText` rechazado → fallback, fallo total → toast de error, lectura real del portapapeles con el email; el toast se anuncia, desaparece a los 3,2 s, reinicia su temporizador con clics repetidos y el botón recupera «Copiar email».
+  - Semántica: `footer` fuera de `main`, un único `h1`, un único `#contacto`, `aria-labelledby` correcto, Instagram con `rel="noopener noreferrer"`.
+  - `@media print`: footer y toast ocultos, CV visible.
+  - CLS = 0 en carga + scroll y tras copiar con clic real; toast visible, centrado y dentro del viewport; consola sin errores ni advertencias.
+- **Siguiente hito:** Fase 6 — pulido visual, rendimiento multimedia, accesibilidad, print, assets en alta resolución, despliegue y resolución de los `TODO(confirmar)`.
+
+### 31/12/2026 — Fase 6 completada (rama `ai-changes`)
+
+- **Auditoría inicial (axe-core 4.10.2 + CDP, sin añadir dependencias):**
+  - Página principal (1440 y 390): 0 violaciones.
+  - `IndexOverlay` abierto: 1 violación `landmark-unique` (dos `<nav>` con la misma etiqueta «Índice de contenidos») y `aria-valid-attr-value` dudoso por `aria-controls` cuando el overlay no está montado.
+  - `ProjectModal` abierto: 3 violaciones (`landmark-no-duplicate-banner` y `landmark-unique` por el `<header>` interno del diálogo; `scrollable-region-focusable` en la ficha lateral con scroll propio).
+- **Correcciones de accesibilidad (commits `0f3e385`, `96c3acf`, `784dacc`, `5cc062a`, `fdca1f3`, `9d0c76a`):**
+  - Nueva etiqueta `ui.indexOverlayNav` («Navegación del índice») en `UiLabels`/`siteConfig.ui`, usada por el `<nav>` de `IndexOverlay`; su botón de cierre amplía área táctil (`py-1`).
+  - `ProjectModal`: cabecera propia del diálogo como `<div>` (sin duplicar el banner de la página); ficha lateral con `tabIndex={0}`, `aria-label={ui.projectDetails}` («Ficha de la obra») y `role` implícito de región; escenario con marco `aspect-ratio` y `decoding="async"` en las dos imágenes `motion.img` (incluido el zoom). Nueva etiqueta `ui.projectDetails`.
+  - `Navbar`: `aria-controls` solo cuando el overlay está abierto; enlaces con `px-1.5 py-1` y controles con `py-1` para garantizar áreas táctiles ≥ 24×24 px; `Footer`: enlace «Volver arriba» con `py-1`.
+- **QA de flujo completo (CDP/Chromium headless, build de producción en `pnpm run preview`, 375×812, 768×1024, 1280×720, 1440×900 y 1920×1080) — 0 fallos:**
+  - Sin overflow horizontal ni scroll lateral en los 5 viewports.
+  - `IndexOverlay`: abre con `role="dialog"`, foco dentro, `aria-expanded`/`aria-controls` correctos, `ESC` cierra y devuelve el foco; el enlace `#cv` aterriza a 64px; en `lg+` el enlace «Proyectos» del navbar también aterriza a 64px.
+  - Inversión del `Navbar`: `dark` (fondo negro, texto blanco) al colocar una banda oscura bajo la línea de sondeo de 72px; coherencia en el footer según su posición y vuelta a `light` arriba.
+  - Filtros de software: `Gráfico` → 3 (Photoshop, Illustrator, CorelDRAW), `CAD & 3D` → 5, `Todos` → 8; `aria-pressed` correcto y botones ≥ 24×24 px.
+  - `ProjectModal`: BMO abre en `02 / 09`, `ArrowRight` → `03 / 09`, zoom sincronizado (`03 / 09` → `04 / 09`), `ESC` sale del zoom sin cerrar, segundo `ESC` cierra y devuelve el foco al disparador; ficha lateral enfocable/etiquetada y sin `<header>` interno.
+  - Copia de email: ruta Clipboard API escribe `miguel90es@gmail.com`, toast «Email copiado» y botón actualizado.
+  - `@media print`: header, footer y barra de filtros ocultos; CV visible.
+  - Consola sin errores ni advertencias en el flujo completo.
+- **Auditoría de cierre (mismo build):**
+  - Axe-core: 0 violaciones en página principal (1440 y 390), `IndexOverlay`, `ProjectModal` y zoom. Único `incomplete` revisado manualmente: `aria-controls="index-overlay"` apunta al `id="index-overlay"` que existe mientras el overlay está montado.
+  - Contraste: 219 textos visibles, 0 fallos AA/AAA, mínimo 7,81:1.
+  - DOM: 32 imágenes (todas `lazy` + `async` + proporción reservada, 0 sin `alt`), 0 ids duplicados, 0 botones/enlaces sin nombre accesible, 0 colores no grises, 0 `border-radius`/`box-shadow`, 0 TODO/placeholders visibles, targets < 24px solo el skip link oculto.
+  - CLS 0 en los 5 viewports y 0 al abrir el modal BMO en frío (390px, red lenta, caché desactivada; el fallo de 0,083 detectado antes se corrigió con el marco de proporción del escenario).
+  - Capturas revisadas del modal BMO a 1440×900 y 390×844: imagen `object-contain` centrada y marco estable.
+- **Pendientes externos (no bloquean el desarrollo):** assets finales en alta resolución (WebP/AVIF 1800–2400px para el lightbox), confirmación de `TODO(confirmar)` (ortografía de colaboradoras, años/software, LinkedIn/Behance, `cvPdfUrl`, `og:url`/`og:image`) y despliegue desde `dist/` con las credenciales del autor.

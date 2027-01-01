@@ -13,6 +13,8 @@ import type {
   AboutContent,
   Discipline,
   DisciplineId,
+  FooterContent,
+  ProductShowcaseContent,
   Project,
   ResumeData,
   SiteConfig,
@@ -105,6 +107,7 @@ export const siteConfig: SiteConfig = {
     skipToContent: 'Saltar al contenido',
     primaryNav: 'Navegación principal',
     indexNav: 'Índice de contenidos',
+    indexOverlayNav: 'Navegación del índice',
     indexLabel: 'Índice',
     openIndex: 'Abrir índice',
     closeIndex: 'Cerrar índice',
@@ -114,6 +117,28 @@ export const siteConfig: SiteConfig = {
     printCv: 'Imprimir o guardar el CV como PDF',
     softwareFilterLabel: 'Filtrar software por categoría',
     brandHome: 'Volver al inicio',
+    disciplineFilterLabel: 'Filtrar obras por disciplina',
+    disciplineFilterAll: 'Todas',
+    inspectWork: 'Inspeccionar',
+    closeProject: 'Cerrar',
+    previousImage: 'Imagen anterior',
+    nextImage: 'Imagen siguiente',
+    zoomIn: 'Ampliar',
+    zoomOut: 'Reducir',
+    projectDiscipline: 'Disciplina',
+    projectCollaboration: 'Colaboración',
+    projectYear: 'Año',
+    projectSoftware: 'Software',
+    projectRole: 'Rol',
+    galleryLabel: 'Miniaturas de la obra',
+    projectDetails: 'Ficha de la obra',
+    futureSlotStatus: 'En preparación',
+    copyEmail: 'Copiar email',
+    emailCopied: 'Email copiado',
+    copyEmailError: 'No se pudo copiar. Selecciona el email manualmente.',
+    socialNavLabel: 'Redes sociales',
+    backToTop: 'Volver arriba',
+    opensInNewTab: 'Se abre en una pestaña nueva',
   },
   navItems: [
     { label: 'Sobre mí', href: '#hola' },
@@ -314,6 +339,7 @@ export const disciplines: Discipline[] = [
   {
     id: '3d',
     number: '01',
+    filterLabel: '3D',
     title: 'Modelado y Renderizado 3D',
     subtitle: 'Visualización, espacio y materia',
     description:
@@ -325,6 +351,7 @@ export const disciplines: Discipline[] = [
   {
     id: 'product',
     number: '02',
+    filterLabel: 'Producto',
     title: 'Diseño de Producto',
     subtitle: 'Objetos, función y fabricación',
     description:
@@ -336,6 +363,7 @@ export const disciplines: Discipline[] = [
   {
     id: 'graphic',
     number: '03',
+    filterLabel: 'Gráfico',
     title: 'Diseño Gráfico',
     subtitle: 'Carteles de eventos y vídeos musicales',
     description:
@@ -345,6 +373,42 @@ export const disciplines: Discipline[] = [
     previewAspect: '232 / 289',
   },
 ]
+
+/* -------------------------------------------------------------------------- */
+/*  Capítulo 02 — Showcase de producto (BMO protagonista + ranuras futuras)    */
+/* -------------------------------------------------------------------------- */
+
+export const productShowcase: ProductShowcaseContent = {
+  featuredProjectId: 'bmo-sacapuntas-electrico',
+  eyebrow: 'Proyecto destacado',
+  processTitle: 'Del concepto al prototipo',
+  processDescription:
+    'Bocetos, modelado CAD, renders de funcionamiento y prototipado físico: el proceso completo del proyecto en orden de desarrollo.',
+  futureSlotsTitle: 'Ranuras en preparación',
+  futureSlotsDescription:
+    'Documentación ampliada del proyecto que se incorporará próximamente a este caso de estudio.',
+  moreProjectsEyebrow: 'TFG y nuevos desarrollos',
+  moreProjectsTitle: 'Más proyectos de producto',
+  moreProjectsDescription:
+    'Otros desarrollos de producto y el espacio reservado para el Trabajo de Fin de Grado y futuras incorporaciones.',
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Footer — cierre de contacto                                                */
+/* -------------------------------------------------------------------------- */
+
+export const footerContent: FooterContent = {
+  eyebrow: 'Contacto',
+  heading: '¿Hablamos?',
+  description:
+    '¿Tienes un proyecto en mente, una colaboración o una oportunidad? Escríbeme y te respondo lo antes posible.',
+  emailLabel: 'Email',
+  locationLabel: 'Ubicación',
+  phoneLabel: 'Teléfono',
+  socialLabel: 'Redes',
+  // TODO(confirmar): actualizar el año del crédito cuando cambie el ejercicio.
+  credit: '© 2026 Miguel José Bermúdez Vendoiro',
+}
 
 /* -------------------------------------------------------------------------- */
 /*  Obras — catálogo completo (la primera imagen de cada galería es portada)  */
@@ -809,6 +873,9 @@ export const projects: Project[] = [
 export const getProjectsByDiscipline = (disciplineId: DisciplineId): Project[] =>
   projects.filter((project) => project.disciplineId === disciplineId)
 
+export const getProjectById = (projectId: string): Project | undefined =>
+  projects.find((project) => project.id === projectId)
+
 export const getDisciplineProjectCount = (disciplineId: DisciplineId): number =>
   getProjectsByDiscipline(disciplineId).length
 
@@ -824,6 +891,9 @@ export const getDisciplineById = (disciplineId: DisciplineId): Discipline => {
 
 export const formatPieceCount = (count: number): string =>
   `${count} ${count === 1 ? 'pieza' : 'piezas'}`
+
+export const formatImageCount = (count: number): string =>
+  `${count} ${count === 1 ? 'imagen' : 'imágenes'}`
 
 /** Etiqueta de un enlace de navegación a partir de su ancla (evita duplicar textos). */
 export const getNavLabel = (href: `#${string}`): string =>
