@@ -266,7 +266,7 @@ export function Footer() {
           <p className="text-xs font-light leading-relaxed text-muted-dark">{copy.credit}</p>
           <a
             href="#inicio"
-            className="group inline-flex items-center gap-2 self-start font-numeric text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-canvas transition-colors duration-200 hover:text-muted-dark sm:self-auto"
+            className="group inline-flex items-center gap-2 self-start py-1 font-numeric text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-canvas transition-colors duration-200 hover:text-muted-dark sm:self-auto"
           >
             {ui.backToTop}
             <ArrowUp
