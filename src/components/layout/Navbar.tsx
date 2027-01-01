@@ -23,11 +23,11 @@ export function Navbar({ theme = 'light', onOpenIndex, indexOpen = false }: Navb
   const isDark = theme === 'dark'
   const { ui, navItems, brand, cvPdfUrl } = siteConfig
 
-  const linkClass = `text-sm font-medium transition-colors duration-200 ${
+  const linkClass = `inline-flex items-center py-1 text-sm font-medium transition-colors duration-200 ${
     isDark ? 'text-muted-dark hover:text-canvas' : 'text-muted-light hover:text-ink'
   }`
 
-  const controlClass = `inline-flex items-center gap-1.5 font-numeric text-xs uppercase tracking-[0.16em] transition-colors duration-200 ${
+  const controlClass = `inline-flex items-center gap-1.5 py-1 font-numeric text-xs uppercase tracking-[0.16em] transition-colors duration-200 ${
     isDark ? 'text-canvas hover:text-muted-dark' : 'text-ink hover:text-muted-light'
   }`
 
@@ -67,7 +67,7 @@ export function Navbar({ theme = 'light', onOpenIndex, indexOpen = false }: Navb
         <a
           href="#inicio"
           aria-label={ui.brandHome}
-          className="font-display text-xl font-black leading-none tracking-heading"
+          className="inline-block py-1 font-display text-xl font-black leading-none tracking-heading"
         >
           {brand}
         </a>
@@ -86,7 +86,7 @@ export function Navbar({ theme = 'light', onOpenIndex, indexOpen = false }: Navb
             onClick={onOpenIndex}
             aria-haspopup="dialog"
             aria-expanded={indexOpen}
-            aria-controls="index-overlay"
+            aria-controls={indexOpen ? 'index-overlay' : undefined}
             aria-label={indexOpen ? ui.closeIndex : ui.openIndex}
             className={controlClass}
             data-print-hide
