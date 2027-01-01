@@ -39,6 +39,8 @@ export interface UiLabels {
   skipToContent: string
   primaryNav: string
   indexNav: string
+  /** Etiqueta accesible de la navegación del overlay de índice (distinta de la sección «Índice»). */
+  indexOverlayNav: string
   indexLabel: string
   openIndex: string
   closeIndex: string
@@ -72,6 +74,8 @@ export interface UiLabels {
   projectRole: string
   /** Etiqueta accesible de la tira de miniaturas del caso de estudio. */
   galleryLabel: string
+  /** Etiqueta accesible de la ficha lateral (con scroll propio) del caso de estudio. */
+  projectDetails: string
   /** Estado visible de una ranura reservada para material futuro. */
   futureSlotStatus: string
   /** Acción de copia del email de contacto en el footer. */

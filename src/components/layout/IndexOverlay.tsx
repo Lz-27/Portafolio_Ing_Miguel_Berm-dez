@@ -215,7 +215,7 @@ export function IndexOverlay({ open, onClose, onNavigate }: IndexOverlayProps) {
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center gap-2 font-numeric text-xs uppercase tracking-[0.16em] text-canvas transition-colors duration-200 hover:text-muted-dark"
+                className="inline-flex items-center gap-2 py-1 font-numeric text-xs uppercase tracking-[0.16em] text-canvas transition-colors duration-200 hover:text-muted-dark"
               >
                 {ui.closeIndex}
                 <X size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -270,7 +270,7 @@ export function IndexOverlay({ open, onClose, onNavigate }: IndexOverlayProps) {
               </motion.div>
 
               <motion.nav
-                aria-label={ui.indexNav}
+                aria-label={ui.indexOverlayNav}
                 variants={itemVariants}
                 className="md:col-span-8"
               >
